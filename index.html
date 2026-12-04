@@ -105,7 +105,7 @@
       <button id="navMenu" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">🏠 메뉴</button>
       <button id="navVote" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">🗳️ 투표</button>
       <button id="navProfileBrowse" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">🪪 프로필</button>
-      <button id="navDM" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">💌 쪽지</button>
+      <button id="navDM" class="relative flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">💌 쪽지<span id="navDMRedDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span></button>
       <button id="navBoard" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">💬 익게</button>
     </div>
 
@@ -187,7 +187,10 @@
             <div class="text-sm font-extrabold text-white">💌 쪽지 보내기 · 쪽지함</div>
             <div class="text-xs text-zinc-400 mt-0.5" id="menuDMSub">실명 또는 익명으로 1:1 쪽지 보내기</div>
           </div>
-          <span class="text-xs font-bold text-rose-300 shrink-0" id="menuDMBadge">열기 →</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="menuDMRedDot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="text-xs font-bold text-rose-300" id="menuDMBadge">열기 →</span>
+          </div>
         </button>
 
         <button id="menuGoBoard" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-fuchsia-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
@@ -569,7 +572,7 @@
       document.getElementById("navMenu").className = `flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition ${viewId === "viewMenu" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
       document.getElementById("navVote").className = `flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
       document.getElementById("navProfileBrowse").className = `flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition ${isProf ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("navDM").className = `flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition ${viewId === "viewDM" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navDM").className = `relative flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition ${viewId === "viewDM" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
       document.getElementById("navBoard").className = `flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
       document.getElementById("fHome").classList.toggle("text-zinc-200", showAppBars || viewId === "viewLogin");
       document.getElementById("fAwards").classList.toggle("text-zinc-200", viewId === "viewAwards");
@@ -583,33 +586,38 @@
 
     let latestMyDMId = 0;
 
+    function updateDMRedDot(unreadCount, totalCount) {
+      document.getElementById("navDMRedDot").classList.toggle("hidden", unreadCount <= 0);
+      document.getElementById("menuDMRedDot").classList.toggle("hidden", unreadCount <= 0);
+      document.getElementById("menuDMBadge").textContent = unreadCount > 0
+        ? `새 쪽지 ${unreadCount}통 →`
+        : (totalCount > 0 ? `받은 쪽지 ${totalCount}통 →` : "열기 →");
+    }
+
     async function checkMyDMCount(showPopup = false) {
       if (!selectedSelf) return;
       try {
         const rows = await sbFetch(`swim_awards_board?select=id&nickname=eq.__DM__:${encodeURIComponent(selectedSelf)}&order=id.desc`) || [];
         const cnt = rows.length;
-        const navBtn = document.getElementById("navDM");
-        navBtn.textContent = cnt ? `💌 쪽지(${cnt})` : "💌 쪽지";
-        document.getElementById("menuDMBadge").textContent = cnt ? `받은 쪽지 ${cnt}통 →` : "열기 →";
+        let unreadCount = 0;
         if (cnt > 0) {
           latestMyDMId = rows[0].id;
           const seenKey = `swim_dm_seen_id_${selectedSelf}`;
           const prevSeen = Number(localStorage.getItem(seenKey) || "0");
-          const unreadCount = rows.filter(r => r.id > prevSeen).length;
+          unreadCount = rows.filter(r => r.id > prevSeen).length;
           if (showPopup && unreadCount > 0) {
             document.getElementById("dmAlertDesc").textContent = `확인하지 않은 새 쪽지가 ${unreadCount}통 있어요!`;
             document.getElementById("dmAlertModal").classList.remove("hidden");
           }
         }
+        updateDMRedDot(unreadCount, cnt);
       } catch (e) { console.error(e); }
     }
 
     document.getElementById("dmAlertClose").addEventListener("click", () => {
-      if (selectedSelf && latestMyDMId) localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(latestMyDMId));
       document.getElementById("dmAlertModal").classList.add("hidden");
     });
     document.getElementById("dmAlertGo").addEventListener("click", () => {
-      if (selectedSelf && latestMyDMId) localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(latestMyDMId));
       document.getElementById("dmAlertModal").classList.add("hidden");
       showView("viewDM");
       loadDMs();
@@ -1072,6 +1080,7 @@
         if (inbox.length > 0 && selectedSelf) {
           localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(inbox[0].id));
         }
+        updateDMRedDot(0, inbox.length);
 
         const list = document.getElementById("dmList");
         const target = dmTab === "inbox" ? inbox : sent;
