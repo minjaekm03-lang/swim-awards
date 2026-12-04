@@ -671,9 +671,9 @@
       try {
         const all = await sbFetch("swim_awards_board?select=*&order=created_at.desc") || [];
         const posts = all.filter(r => !r.parent_id);
-        const commentsByPost = {};
+        const byParent = {};
         all.filter(r => r.parent_id).reverse().forEach(c => {
-          (commentsByPost[c.parent_id] ||= []).push(c);
+          (byParent[c.parent_id] ||= []).push(c);
         });
 
         const list = document.getElementById("boardList");
@@ -686,7 +686,8 @@
 
         posts.forEach(p => {
           const isLiked = likedIds.includes(p.id);
-          const cmts = commentsByPost[p.id] || [];
+          const cmts = byParent[p.id] || [];
+          const totalReplies = cmts.reduce((s, c) => s + 1 + (byParent[c.id] ? byParent[c.id].length : 0), 0);
           const dt = new Date(p.created_at);
           const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
 
@@ -700,14 +701,31 @@
             <div class="text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap break-words mb-2.5">${esc(p.content)}</div>
             <div class="flex items-center gap-2">
               <button class="like-btn px-2.5 py-1 rounded-full border text-xs font-bold ${isLiked ? "border-rose-400/50 text-rose-300 bg-rose-500/15" : "border-white/10 text-zinc-300 bg-zinc-900"}">❤️ ${p.likes || 0}</button>
-              <button class="cmt-toggle px-2.5 py-1 rounded-full border border-white/10 bg-zinc-900 text-xs font-bold text-zinc-300">💬 댓글 ${cmts.length}</button>
+              <button class="cmt-toggle px-2.5 py-1 rounded-full border border-white/10 bg-zinc-900 text-xs font-bold text-zinc-300">💬 댓글 ${totalReplies}</button>
             </div>
-            <div class="cmt-box mt-3 pt-3 border-t border-white/10 space-y-2 ${cmts.length ? "" : "hidden"}">
-              <div class="space-y-1.5">${cmts.map(c => `
-                <div class="bg-zinc-900/80 rounded-xl px-3 py-2">
-                  <span class="text-[11px] font-bold text-purple-300 mr-1.5">${esc(c.nickname || "익명")}</span>
-                  <span class="text-xs text-zinc-200">${esc(c.content)}</span>
-                </div>`).join("")}
+            <div class="cmt-box mt-3 pt-3 border-t border-white/10 space-y-2 ${totalReplies ? "" : "hidden"}">
+              <div class="space-y-2">${cmts.map(c => {
+                const replies = byParent[c.id] || [];
+                return `
+                  <div class="bg-zinc-900/80 rounded-xl px-3 py-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <span class="text-[11px] font-bold text-purple-300 mr-1.5">${esc(c.nickname || "익명")}</span>
+                        <span class="text-xs text-zinc-200 break-words">${esc(c.content)}</span>
+                      </div>
+                      <button type="button" data-reply-toggle="${c.id}" class="text-[11px] font-bold text-zinc-400 hover:text-cyan-300 shrink-0">↳ 답글</button>
+                    </div>
+                    ${replies.length ? `<div class="mt-2 ml-3 pl-2.5 border-l border-purple-500/35 space-y-1.5">${replies.map(r => `
+                      <div class="text-xs">
+                        <span class="text-[11px] font-bold text-cyan-300 mr-1.5">↳ ${esc(r.nickname || "익명")}</span>
+                        <span class="text-zinc-300 break-words">${esc(r.content)}</span>
+                      </div>`).join("")}</div>` : ""}
+                    <div data-reply-box="${c.id}" class="hidden flex gap-1.5 mt-2">
+                      <input type="text" maxlength="150" placeholder="대댓글 남기기..." data-reply-input="${c.id}" class="flex-1 h-8 bg-zinc-950 border border-white/10 rounded-lg px-2.5 text-xs text-white outline-none focus:border-purple-500" />
+                      <button type="button" data-reply-send="${c.id}" class="h-8 px-2.5 rounded-lg bg-purple-600 text-[11px] font-bold text-white shrink-0">등록</button>
+                    </div>
+                  </div>`;
+              }).join("")}
               </div>
               <div class="flex gap-1.5 pt-1">
                 <input type="text" maxlength="150" placeholder="익명 댓글 남기기..." class="cmt-input flex-1 h-9 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
@@ -715,6 +733,31 @@
               </div>
             </div>
           `;
+
+          card.querySelectorAll("[data-reply-toggle]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const box = card.querySelector(`[data-reply-box="${btn.dataset.replyToggle}"]`);
+              box.classList.toggle("hidden");
+              if (!box.classList.contains("hidden")) {
+                card.querySelector(`[data-reply-input="${btn.dataset.replyToggle}"]`).focus();
+              }
+            });
+          });
+
+          card.querySelectorAll("[data-reply-send]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const cid = Number(btn.dataset.replySend);
+              const inp = card.querySelector(`[data-reply-input="${cid}"]`);
+              const txt = inp.value.trim();
+              if (!txt) return;
+              const nick = getAndLockBoardNick();
+              await sbFetch("swim_awards_board", {
+                method: "POST",
+                body: JSON.stringify({ nickname: nick, content: txt, likes: 0, parent_id: cid })
+              });
+              loadBoard();
+            });
+          });
 
           card.querySelector(".like-btn").addEventListener("click", async () => {
             if (isLiked) return;
