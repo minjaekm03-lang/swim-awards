@@ -445,6 +445,7 @@
       "물범", "흰수염고래", "하프물범", "바다사자", "플라밍고"
     ];
 
+    let allRegisteredRows = [];
     let registeredHashes = new Set();
     let submittedHashes = new Set();
     let selectedSelf = "";
@@ -581,7 +582,7 @@
     async function loadParticipation() {
       try {
         const rows = await sbFetch("swim_awards_responses?select=voter_hash,answers");
-        registeredHashes = new Set((rows || []).map(r => r.voter_hash));
+        registeredHashes = new Set((rows || []).filter(r => r.answers && r.answers._pin_hash).map(r => r.voter_hash));
         submittedHashes = new Set((rows || []).filter(r => hasVotedAnswers(r.answers)).map(r => r.voter_hash));
         document.getElementById("partPill").textContent = `✨ 수영모임 송년회 · ${submittedHashes.size} / ${MEMBERS.length}명 참여`;
         renderSelfGrid();
@@ -654,11 +655,19 @@
           if (savedPinHash && savedPinHash !== pHash) {
             showToast("비밀번호가 맞지 않아요!");
             btn.disabled = false;
-            btn.textContent = `${selectedSelf}님 로그인 · 수정하기 →`;
+            btn.textContent = `${selectedSelf}님 로그인 →`;
             return;
           }
+          if (!savedPinHash) {
+            const updatedAnswers = { ...(row.answers || {}), _pin_hash: pHash };
+            await sbFetch(`swim_awards_responses?id=eq.${row.id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ answers: updatedAnswers })
+            });
+            registeredHashes.add(vHash);
+          }
           editingRowId = row.id;
-          currentPinHash = savedPinHash || pHash;
+          currentPinHash = pHash;
           myProfileData = (row.answers && row.answers._profile) || null;
           draftAnswers = { ...(row.answers || {}) };
           delete draftAnswers._pin_hash;
@@ -1126,8 +1135,8 @@
     }
 
     async function loadResults() {
-      const allResp = await sbFetch("swim_awards_responses?select=id,voter_hash,answers,created_at&order=created_at.asc") || [];
-      cachedResponses = allResp.filter(r => hasVotedAnswers(r.answers));
+      allRegisteredRows = await sbFetch("swim_awards_responses?select=id,voter_hash,answers,created_at&order=created_at.asc") || [];
+      cachedResponses = allRegisteredRows.filter(r => hasVotedAnswers(r.answers));
       cachedBoard = await sbFetch("swim_awards_board?select=*&order=created_at.desc") || [];
       document.getElementById("awardsTotal").textContent = `총 ${cachedResponses.length}명 참여`;
       document.getElementById("adminSummary").textContent = `총 ${cachedResponses.length} / ${MEMBERS.length}명 참여 · 게시글/댓글 ${cachedBoard.length}건`;
@@ -1297,13 +1306,15 @@
       document.getElementById("adminMemberStatus").innerHTML = statusHtml.join("");
 
       const voteRowsEl = document.getElementById("adminVoteRows");
-      if (!cachedResponses.length) {
-        voteRowsEl.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">저장된 투표 데이터가 없어요.</div>`;
+      if (!allRegisteredRows.length) {
+        voteRowsEl.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">저장된 회원·투표 데이터가 없어요.</div>`;
       } else {
-        voteRowsEl.innerHTML = cachedResponses.map((r, i) => {
+        voteRowsEl.innerHTML = allRegisteredRows.map((r, i) => {
           const dt = new Date(r.created_at);
           const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
           const name = hashToName[r.voter_hash] || `익명 #${r.id}`;
+          const hasPin = Boolean(r.answers && r.answers._pin_hash);
+          const hasVote = hasVotedAnswers(r.answers);
           const detailHtml = QUESTIONS.map(q => {
             const a = (r.answers || {})[q.id];
             if (!a) return "";
@@ -1326,14 +1337,19 @@
 
           return `
             <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-3.5">
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <div class="text-xs font-extrabold text-white">${i + 1}. ${esc(name)}</div>
-                  <div class="text-[11px] text-zinc-500">ID #${r.id} · ${tStr}</div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold text-white">${i + 1}. ${esc(name)}</span>
+                    ${hasVote ? `<span class="text-[10px] bg-lime-400/15 text-lime-300 px-1.5 py-0.5 rounded font-bold">투표완료</span>` : `<span class="text-[10px] bg-cyan-400/15 text-cyan-300 px-1.5 py-0.5 rounded font-bold">미투표</span>`}
+                    ${hasPin ? "" : `<span class="text-[10px] bg-amber-400/15 text-amber-300 px-1.5 py-0.5 rounded font-bold">비번미설정</span>`}
+                  </div>
+                  <div class="text-[11px] text-zinc-500 mt-0.5">ID #${r.id} · ${tStr}</div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button data-toggle-vote="${r.id}" class="h-8 px-3 rounded-lg bg-zinc-900 border border-white/10 text-zinc-200 text-xs font-bold hover:bg-zinc-800">내역 보기 ▾</button>
-                  <button data-del-vote="${r.id}" class="h-8 px-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/25">삭제</button>
+                  ${hasPin ? `<button data-reset-pin="${r.id}" data-reset-name="${esc(name)}" class="h-8 px-2.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold hover:bg-amber-500/25">🔑 비번초기화</button>` : ""}
+                  ${hasVote ? `<button data-toggle-vote="${r.id}" class="h-8 px-2.5 rounded-lg bg-zinc-900 border border-white/10 text-zinc-200 text-xs font-bold hover:bg-zinc-800">내역 ▾</button>` : ""}
+                  <button data-del-vote="${r.id}" class="h-8 px-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/25">삭제</button>
                 </div>
               </div>
               <div data-vote-detail="${r.id}" class="hidden mt-3 pt-3 border-t border-white/10 space-y-1.5">
@@ -1341,11 +1357,28 @@
               </div>
             </div>`;
         }).join("");
+        voteRowsEl.querySelectorAll("[data-reset-pin]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetName = btn.dataset.resetName;
+            if (!confirm(`${targetName}님의 비밀번호만 초기화할까요? (기존 투표·프로필은 유지됩니다)`)) return;
+            const row = allRegisteredRows.find(x => String(x.id) === String(btn.dataset.resetPin));
+            if (!row) return;
+            const nextAnswers = { ...(row.answers || {}) };
+            delete nextAnswers._pin_hash;
+            await sbFetch(`swim_awards_responses?id=eq.${row.id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ answers: nextAnswers })
+            });
+            showToast(`${targetName}님 비밀번호가 초기화됐어요!`);
+            await loadResults();
+            await loadParticipation();
+          });
+        });
         voteRowsEl.querySelectorAll("[data-toggle-vote]").forEach(btn => {
           btn.addEventListener("click", () => {
             const box = voteRowsEl.querySelector(`[data-vote-detail="${btn.dataset.toggleVote}"]`);
             const isHidden = box.classList.toggle("hidden");
-            btn.textContent = isHidden ? "내역 보기 ▾" : "접기 ▴";
+            btn.textContent = isHidden ? "내역 ▾" : "접기 ▴";
           });
         });
         voteRowsEl.querySelectorAll("[data-del-vote]").forEach(btn => {
