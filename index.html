@@ -70,10 +70,11 @@
       <button id="logoutBtn" class="text-xs font-bold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10">로그아웃</button>
     </div>
 
-    <!-- Top Mode Switcher (Vote / Board) -->
+    <!-- Top Mode Switcher (Vote / Profile / Board) -->
     <div id="modeBar" class="hidden flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-2xl mb-4">
-      <button id="navVote" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-zinc-800 text-white shadow">🗳️ 어워즈 투표</button>
-      <button id="navBoard" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">💬 익명게시판</button>
+      <button id="navVote" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-zinc-800 text-white shadow">🗳️ 투표</button>
+      <button id="navProfile" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">🪪 프로필</button>
+      <button id="navBoard" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">💬 익게</button>
     </div>
 
     <!-- VIEW 1: SEPARATE LOGIN PAGE -->
@@ -146,6 +147,44 @@
           💬 익명게시판 구경하기
         </button>
       </div>
+    </section>
+
+    <!-- VIEW 3B: PROFILE CARDS -->
+    <section id="viewProfile" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-lime-300 bg-lime-400/10 border border-lime-400/25 px-3 py-1 rounded-full mb-3" id="profileCountPill">
+        🪪 MEMBER PROFILE · 0 / 15명 작성
+      </div>
+      <h2 class="text-2xl font-black mb-1 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">프로필 카드</h2>
+      <p class="text-xs text-zinc-400 mb-4">내 카드를 등록하고 모임원들의 취향과 2027 목표를 구경해 보세요!</p>
+
+      <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4 mb-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-white" id="myProfileTitle">내 프로필 카드 작성</span>
+          <span class="text-[11px] font-bold text-purple-300">실명 공개</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">MBTI</label>
+            <input id="profMbti" type="text" maxlength="10" placeholder="예: ENFP" class="w-full h-10 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs font-bold text-white uppercase outline-none focus:border-purple-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-400 mb-1">최애 수영장 (가본 곳 중)</label>
+            <input id="profPool" type="text" maxlength="30" placeholder="예: 올림픽수영장" class="w-full h-10 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-zinc-400 mb-1">수영 말고 꽂혀있는 것</label>
+          <input id="profHobby" type="text" maxlength="50" placeholder="예: 러닝, 베이킹, 뮤지컬 보기" class="w-full h-10 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-zinc-400 mb-1">2027 목표</label>
+          <input id="profGoal" type="text" maxlength="60" placeholder="예: 접영 50m 완주, 바디프로필!" class="w-full h-10 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
+        </div>
+        <button id="saveProfileBtn" class="w-full h-11 rounded-xl bg-gradient-to-r from-lime-300 to-cyan-300 text-zinc-950 text-xs sm:text-sm font-extrabold hover:opacity-95">프로필 카드 저장하기 ✨</button>
+      </div>
+
+      <div class="text-xs font-bold text-zinc-300 mb-2.5">모임원 프로필 구경하기</div>
+      <div id="profileList" class="space-y-2.5"></div>
     </section>
 
     <!-- VIEW 4: ANONYMOUS BOARD WITH COMMENTS -->
@@ -357,12 +396,16 @@
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function hasVotedAnswers(answers) {
+      return Boolean(answers && Object.keys(answers).some(k => !k.startsWith("_")));
+    }
+
     function showView(viewId) {
-      ["viewLogin", "viewStage", "viewDone", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
+      ["viewLogin", "viewStage", "viewDone", "viewProfile", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
 
-      const showAppBars = isLoggedIn && ["viewStage", "viewDone", "viewBoard"].includes(viewId);
+      const showAppBars = isLoggedIn && ["viewStage", "viewDone", "viewProfile", "viewBoard"].includes(viewId);
       document.getElementById("userBar").classList.toggle("hidden", !showAppBars);
       document.getElementById("modeBar").classList.toggle("hidden", !showAppBars);
 
@@ -372,9 +415,10 @@
           : "w-full max-w-md mx-auto my-auto transition-all duration-300";
 
       const isVote = ["viewLogin", "viewStage", "viewDone"].includes(viewId);
-      document.getElementById("navVote").className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("navBoard").className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("fHome").classList.toggle("text-zinc-200", isVote || viewId === "viewBoard");
+      document.getElementById("navVote").className = `flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navProfile").className = `flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewProfile" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navBoard").className = `flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("fHome").classList.toggle("text-zinc-200", isVote || viewId === "viewBoard" || viewId === "viewProfile");
       document.getElementById("fAwards").classList.toggle("text-zinc-200", viewId === "viewAwards");
       document.getElementById("fAdmin").classList.toggle("text-zinc-200", viewId === "viewAdmin");
     }
@@ -387,6 +431,7 @@
       if (isLoggedIn) { showView("viewStage"); renderQuestion(); }
       else showView("viewLogin");
     });
+    document.getElementById("navProfile").addEventListener("click", () => { showView("viewProfile"); loadProfiles(); });
     document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
     document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
     document.getElementById("doneEditBtn").addEventListener("click", () => {
@@ -412,8 +457,8 @@
 
     async function loadParticipation() {
       try {
-        const rows = await sbFetch("swim_awards_responses?select=voter_hash");
-        submittedHashes = new Set((rows || []).map(r => r.voter_hash));
+        const rows = await sbFetch("swim_awards_responses?select=voter_hash,answers");
+        submittedHashes = new Set((rows || []).filter(r => hasVotedAnswers(r.answers)).map(r => r.voter_hash));
         document.getElementById("partPill").textContent = `✨ 수영모임 송년회 · ${submittedHashes.size} / ${MEMBERS.length}명 참여`;
         renderSelfGrid();
       } catch (e) { console.error(e); }
@@ -478,11 +523,14 @@
           }
           editingRowId = row.id;
           currentPinHash = savedPinHash || pHash;
+          myProfileData = (row.answers && row.answers._profile) || null;
           draftAnswers = { ...(row.answers || {}) };
           delete draftAnswers._pin_hash;
+          delete draftAnswers._profile;
         } else {
           editingRowId = null;
           currentPinHash = pHash;
+          myProfileData = null;
           draftAnswers = {};
         }
         isLoggedIn = true;
@@ -594,7 +642,7 @@
       btn.disabled = true; btn.textContent = "저장 중...";
       try {
         const vHash = await sha256(selectedSelf);
-        const payloadAnswers = { ...draftAnswers, _pin_hash: currentPinHash };
+        const payloadAnswers = { ...draftAnswers, _pin_hash: currentPinHash, ...(myProfileData ? { _profile: myProfileData } : {}) };
         if (editingRowId) {
           await sbFetch(`swim_awards_responses?id=eq.${editingRowId}`, {
             method: "PATCH",
@@ -623,6 +671,92 @@
       } catch (e) {
         showToast("저장에 실패했어요. 다시 시도해 주세요.");
         validateCurrent();
+      }
+    });
+
+    let myProfileData = null;
+
+    async function loadProfiles() {
+      document.getElementById("myProfileTitle").textContent = `${selectedSelf}님의 프로필 카드`;
+      try {
+        const rows = await sbFetch("swim_awards_responses?select=id,voter_hash,answers&order=created_at.desc") || [];
+        const profiles = rows.map(r => r.answers && r.answers._profile).filter(Boolean);
+        document.getElementById("profileCountPill").textContent = `🪪 MEMBER PROFILE · ${profiles.length} / ${MEMBERS.length}명 작성`;
+
+        const mine = profiles.find(p => p.name === selectedSelf);
+        if (mine) {
+          myProfileData = mine;
+          document.getElementById("profMbti").value = mine.mbti || "";
+          document.getElementById("profPool").value = mine.favPool || "";
+          document.getElementById("profHobby").value = mine.hobby || "";
+          document.getElementById("profGoal").value = mine.goal2027 || "";
+        } else {
+          myProfileData = null;
+          document.getElementById("profMbti").value = "";
+          document.getElementById("profPool").value = "";
+          document.getElementById("profHobby").value = "";
+          document.getElementById("profGoal").value = "";
+        }
+
+        const list = document.getElementById("profileList");
+        if (!profiles.length) {
+          list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">아직 작성된 프로필 카드가 없어요. 첫 번째로 등록해 보세요! 🪪</div>`;
+          return;
+        }
+        list.innerHTML = profiles.map(p => `
+          <div class="bg-zinc-950/85 border ${p.name === selectedSelf ? "border-lime-400/40" : "border-white/10"} rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-sm font-black text-white">${esc(p.name)}</span>
+              <span class="text-[11px] font-extrabold text-cyan-300 bg-cyan-400/15 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">${esc(p.mbti)}</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🏊 최애 수영장</span><span class="text-zinc-200 break-words">${esc(p.favPool)}</span></div>
+              <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🔥 꽂혀있는 것</span><span class="text-zinc-200 break-words">${esc(p.hobby)}</span></div>
+              <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🎯 2027 목표</span><span class="text-lime-200 break-words font-semibold">${esc(p.goal2027)}</span></div>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const mbti = document.getElementById("profMbti").value.trim().toUpperCase();
+      const favPool = document.getElementById("profPool").value.trim();
+      const hobby = document.getElementById("profHobby").value.trim();
+      const goal2027 = document.getElementById("profGoal").value.trim();
+      if (!mbti || !favPool || !hobby || !goal2027) {
+        showToast("4가지 항목을 모두 입력해 주세요!");
+        return;
+      }
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      btn.textContent = "저장 중...";
+      try {
+        const vHash = await sha256(selectedSelf);
+        const profileObj = { name: selectedSelf, mbti, favPool, hobby, goal2027 };
+        const ex = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id,answers`);
+        if (ex && ex.length > 0) {
+          editingRowId = ex[0].id;
+          const merged = { ...(ex[0].answers || {}), _pin_hash: (ex[0].answers && ex[0].answers._pin_hash) || currentPinHash, _profile: profileObj };
+          await sbFetch(`swim_awards_responses?id=eq.${editingRowId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ answers: merged })
+          });
+        } else {
+          const ins = await sbFetch("swim_awards_responses", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({ voter_hash: vHash, answers: { _pin_hash: currentPinHash, _profile: profileObj } })
+          });
+          if (ins && ins[0]) editingRowId = ins[0].id;
+        }
+        showToast("프로필 카드가 저장됐어요!");
+        await loadProfiles();
+      } catch (e) {
+        showToast("저장에 실패했어요. 다시 시도해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "프로필 카드 저장하기 ✨";
       }
     });
 
@@ -828,7 +962,8 @@
     }
 
     async function loadResults() {
-      cachedResponses = await sbFetch("swim_awards_responses?select=id,voter_hash,answers,created_at&order=created_at.asc") || [];
+      const allResp = await sbFetch("swim_awards_responses?select=id,voter_hash,answers,created_at&order=created_at.asc") || [];
+      cachedResponses = allResp.filter(r => hasVotedAnswers(r.answers));
       cachedBoard = await sbFetch("swim_awards_board?select=*&order=created_at.desc") || [];
       document.getElementById("awardsTotal").textContent = `총 ${cachedResponses.length}명 참여`;
       document.getElementById("adminSummary").textContent = `총 ${cachedResponses.length} / ${MEMBERS.length}명 참여 · 게시글/댓글 ${cachedBoard.length}건`;
