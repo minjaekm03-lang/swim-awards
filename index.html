@@ -61,43 +61,52 @@
 
   <!-- Main Container -->
   <main id="mainWrap" class="w-full max-w-md mx-auto my-auto transition-all duration-300">
+    <!-- Logged-in User Bar -->
+    <div id="userBar" class="hidden flex items-center justify-between gap-2 bg-zinc-950/80 border border-white/10 rounded-2xl px-4 py-2.5 mb-3">
+      <div class="flex items-center gap-2 text-xs font-bold text-zinc-200">
+        <span class="w-2 h-2 rounded-full bg-lime-400"></span>
+        <span id="loggedInName"></span>
+      </div>
+      <button id="logoutBtn" class="text-xs font-bold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10">로그아웃</button>
+    </div>
+
     <!-- Top Mode Switcher (Vote / Board) -->
-    <div id="modeBar" class="flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-2xl mb-4">
+    <div id="modeBar" class="hidden flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-2xl mb-4">
       <button id="navVote" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-zinc-800 text-white shadow">🗳️ 어워즈 투표</button>
       <button id="navBoard" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">💬 익명게시판</button>
     </div>
 
-    <!-- VIEW 1: INTRO -->
-    <section id="viewIntro" class="glass-card rounded-3xl p-6 sm:p-7 shadow-2xl fade-up">
+    <!-- VIEW 1: SEPARATE LOGIN PAGE -->
+    <section id="viewLogin" class="glass-card rounded-3xl p-6 sm:p-7 shadow-2xl fade-up">
       <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-lime-300 bg-lime-400/10 border border-lime-400/25 px-3 py-1 rounded-full mb-3.5" id="partPill">
         ✨ 수영모임 송년회 · 0 / 15명 참여
       </div>
       <h1 class="text-3xl font-black tracking-tight leading-[1.12] mb-2 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">
         2026 SWIMMING<br/>AWARDS
       </h1>
-      <p class="text-xs sm:text-sm text-zinc-400 mb-5">우리 수영모임 연말결산 익명 투표 · 총 12문항</p>
+      <p class="text-xs sm:text-sm text-zinc-400 mb-5">우리 수영모임 연말결산 익명 투표 · 로그인</p>
 
       <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4 mb-4">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="text-sm font-bold text-white">먼저 본인을 선택해 주세요</span>
+          <span class="text-sm font-bold text-white">1. 본인 이름 선택</span>
           <span class="text-[11px] font-bold text-purple-300 bg-purple-500/20 border border-purple-500/35 px-2.5 py-0.5 rounded-full">100% 익명</span>
         </div>
         <p class="text-xs text-zinc-400 leading-relaxed mb-3.5">
-          본인을 뽑지 못하게 막는 용도로만 쓰이며, 제출 시 본인 이름은 서버에 절대 저장되지 않습니다.
+          본인을 뽑지 못하게 막는 용도로만 쓰이며, 투표 결과에 이름은 저장되지 않습니다.
         </p>
         <div id="selfGrid" class="grid grid-cols-3 gap-2"></div>
       </div>
 
       <div id="pinStepBox" class="hidden bg-zinc-950/80 border border-white/10 rounded-2xl p-4 mb-4">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="text-sm font-bold text-white" id="pinStepTitle">숫자 4자리 비밀번호</span>
+          <span class="text-sm font-bold text-white">2. 숫자 4자리 비밀번호</span>
           <span class="text-[11px] font-bold text-cyan-300" id="pinStepMode">신규 참여</span>
         </div>
         <p class="text-xs text-zinc-400 mb-3" id="pinStepDesc">나중에 투표를 수정할 때 쓸 숫자 4자리를 정해주세요.</p>
         <input id="voterPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리 (예: 0412)" class="w-full h-11 bg-zinc-900 border border-white/15 rounded-xl text-center text-sm font-extrabold tracking-[0.35em] text-white outline-none focus:border-purple-500" />
       </div>
 
-      <button id="startBtn" disabled class="w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed">
+      <button id="loginBtn" disabled class="w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed">
         본인 이름을 선택해 주세요
       </button>
     </section>
@@ -157,15 +166,13 @@
       <div id="boardList" class="mt-4 space-y-3"></div>
     </section>
 
-    <!-- VIEW 5: AWARDS PRESENTATION (EXACT REFERENCE FLOW) -->
+    <!-- VIEW 5: AWARDS PRESENTATION -->
     <section id="viewAwards" class="hidden fade-up">
-      <!-- Top Q1..Q12 Pills + Total -->
       <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <div id="qPills" class="flex flex-wrap gap-1.5"></div>
         <span id="awardsTotal" class="text-xs font-bold text-zinc-400 ml-auto">총 0명 참여</span>
       </div>
 
-      <!-- Presentation Card -->
       <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-2xl">
         <div class="flex items-center justify-between gap-2 mb-3">
           <span id="pAwardTag" class="text-xs font-extrabold text-white bg-gradient-to-r from-purple-600 to-indigo-500 px-3.5 py-1 rounded-full">AWARD 1</span>
@@ -174,7 +181,6 @@
 
         <h2 id="pTitle" class="text-xl sm:text-2xl font-black leading-snug mb-6 break-keep"></h2>
 
-        <!-- Reveal Winner Button / Ranking Box -->
         <div class="flex justify-center mb-6">
           <button id="pRevealBtn" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-[0_0_28px_rgba(168,85,247,0.45)] hover:scale-[1.02] active:scale-[0.98] transition">
             🏆 순위 및 1위 공개하기!
@@ -182,7 +188,6 @@
         </div>
         <div id="pRankBox" class="hidden mb-6 space-y-2.5 bg-zinc-950/70 border border-white/10 rounded-2xl p-4"></div>
 
-        <!-- Anonymous Reason Flip Cards -->
         <div class="flex items-center justify-between gap-2 mb-3">
           <span class="text-xs font-bold text-zinc-300">💬 익명 이유 카드 (클릭해서 하나씩 공개)</span>
           <button id="pOpenAllReasons" class="text-xs font-bold text-cyan-400 hover:underline">전체 카드 한 번에 열기</button>
@@ -190,7 +195,6 @@
         <div id="pReasonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
 
-      <!-- Bottom Prev / Refresh / Next -->
       <div class="flex items-center justify-between gap-2 mt-4">
         <button id="pPrev" class="h-10 px-4 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold text-zinc-300 hover:bg-zinc-800 disabled:opacity-35">← 이전 질문</button>
         <button id="pRefresh" class="h-10 px-3.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white">🔄 최신 투표 새로고침</button>
@@ -198,22 +202,59 @@
       </div>
     </section>
 
-    <!-- VIEW 6: ADMIN ALL RESULTS -->
+    <!-- VIEW 6: ADMIN DATA MANAGEMENT & RESULTS -->
     <section id="viewAdmin" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-lg font-black">⚙️ 전체 집계 (관리자)</h2>
-          <p id="adminSummary" class="text-xs text-zinc-400">총 0 / 15명 참여</p>
+          <h2 class="text-lg font-black">⚙️ 관리자 페이지</h2>
+          <p id="adminSummary" class="text-xs text-zinc-400">총 0 / 15명 참여 · 게시글 0건</p>
         </div>
-        <button id="adminRefreshBtn" class="h-9 px-3 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold">🔄 새로고침</button>
+        <button id="adminRefreshBtn" class="h-9 px-3 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold hover:bg-zinc-800">🔄 새로고침</button>
       </div>
-      <div id="adminList" class="space-y-4"></div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-xl mb-4">
+        <button id="aTabStats" class="flex-1 py-2 rounded-lg text-xs font-bold bg-zinc-800 text-white">📊 전체 집계</button>
+        <button id="aTabVotes" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white">🗳️ 투표 관리</button>
+        <button id="aTabBoard" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white">💬 게시판 관리</button>
+      </div>
+
+      <!-- Admin Tab 1: Stats -->
+      <div id="adminPaneStats" class="space-y-4"></div>
+
+      <!-- Admin Tab 2: Votes Management -->
+      <div id="adminPaneVotes" class="hidden space-y-4">
+        <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-rose-300">전체 투표 데이터 초기화</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">저장된 모든 투표 응답을 삭제합니다. (복구 불가)</div>
+          </div>
+          <button id="resetAllVotesBtn" class="h-9 px-3.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0 hover:bg-rose-500">전체 초기화</button>
+        </div>
+        <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4">
+          <div class="text-xs font-bold text-zinc-300 mb-2.5">멤버별 참여 현황</div>
+          <div id="adminMemberStatus" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5"></div>
+        </div>
+        <div id="adminVoteRows" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Admin Tab 3: Board Management -->
+      <div id="adminPaneBoard" class="hidden space-y-4">
+        <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-rose-300">익명게시판 전체 초기화</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">모든 게시글과 댓글을 삭제합니다. (복구 불가)</div>
+          </div>
+          <button id="resetAllBoardBtn" class="h-9 px-3.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shrink-0 hover:bg-rose-500">전체 초기화</button>
+        </div>
+        <div id="adminBoardRows" class="space-y-2.5"></div>
+      </div>
     </section>
   </main>
 
   <!-- Footer -->
   <footer class="mt-6 flex items-center justify-center gap-3 text-xs text-zinc-500">
-    <button id="fVote" class="hover:text-white transition font-semibold text-zinc-300">투표 화면</button>
+    <button id="fHome" class="hover:text-white transition font-semibold text-zinc-300">투표/로그인</button>
     <span>·</span>
     <button id="fAwards" class="hover:text-white transition font-semibold">🏆 어워즈 발표</button>
     <span>·</span>
@@ -223,7 +264,7 @@
   <!-- PIN MODAL -->
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xs glass-card rounded-3xl p-6 text-center shadow-2xl">
-      <h3 class="text-base font-extrabold mb-1">진행자 전용 공간</h3>
+      <h3 class="text-base font-extrabold mb-1">관리자 · 진행자 인증</h3>
       <p class="text-xs text-zinc-400 mb-4">비밀번호를 입력해 주세요.</p>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호 입력" class="w-full h-11 bg-zinc-950 border border-white/15 rounded-xl text-center text-sm font-bold text-white outline-none focus:border-purple-500 mb-3" />
       <div class="flex gap-2">
@@ -272,14 +313,17 @@
 
     let submittedHashes = new Set();
     let selectedSelf = "";
+    let isLoggedIn = false;
     let currentPinHash = "";
     let editingRowId = null;
     let currentQ = 0;
     let draftAnswers = {};
     let cachedResponses = [];
+    let cachedBoard = [];
     let presentIdx = 0;
     let unlocked = false;
     let pendingTarget = "viewAwards";
+    let adminTab = "stats";
 
     async function sbFetch(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -313,29 +357,57 @@
     }
 
     function showView(viewId) {
-      ["viewIntro", "viewStage", "viewDone", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
+      ["viewLogin", "viewStage", "viewDone", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
-      const isVoteOrBoard = ["viewIntro", "viewStage", "viewDone", "viewBoard"].includes(viewId);
-      document.getElementById("modeBar").classList.toggle("hidden", !isVoteOrBoard);
+
+      const showAppBars = isLoggedIn && ["viewStage", "viewDone", "viewBoard"].includes(viewId);
+      document.getElementById("userBar").classList.toggle("hidden", !showAppBars);
+      document.getElementById("modeBar").classList.toggle("hidden", !showAppBars);
+
       document.getElementById("mainWrap").className =
         (viewId === "viewAwards" || viewId === "viewAdmin")
           ? "w-full max-w-2xl mx-auto my-auto transition-all duration-300"
           : "w-full max-w-md mx-auto my-auto transition-all duration-300";
 
-      const isVote = ["viewIntro", "viewStage", "viewDone"].includes(viewId);
+      const isVote = ["viewLogin", "viewStage", "viewDone"].includes(viewId);
       document.getElementById("navVote").className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
       document.getElementById("navBoard").className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("fVote").classList.toggle("text-zinc-200", isVote);
+      document.getElementById("fHome").classList.toggle("text-zinc-200", isVote || viewId === "viewBoard");
       document.getElementById("fAwards").classList.toggle("text-zinc-200", viewId === "viewAwards");
       document.getElementById("fAdmin").classList.toggle("text-zinc-200", viewId === "viewAdmin");
     }
 
-    document.getElementById("navVote").addEventListener("click", () => showView("viewIntro"));
-    document.getElementById("fVote").addEventListener("click", () => showView("viewIntro"));
+    document.getElementById("fHome").addEventListener("click", () => {
+      if (isLoggedIn) showView("viewStage");
+      else showView("viewLogin");
+    });
+    document.getElementById("navVote").addEventListener("click", () => {
+      if (isLoggedIn) { showView("viewStage"); renderQuestion(); }
+      else showView("viewLogin");
+    });
     document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
     document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
-    document.getElementById("doneEditBtn").addEventListener("click", () => { showView("viewIntro"); });
+    document.getElementById("doneEditBtn").addEventListener("click", () => {
+      currentQ = 0;
+      showView("viewStage");
+      renderQuestion();
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      isLoggedIn = false;
+      selectedSelf = "";
+      currentPinHash = "";
+      editingRowId = null;
+      draftAnswers = {};
+      document.getElementById("pinStepBox").classList.add("hidden");
+      document.getElementById("voterPinInput").value = "";
+      const lb = document.getElementById("loginBtn");
+      lb.disabled = true;
+      lb.className = "w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed";
+      lb.textContent = "본인 이름을 선택해 주세요";
+      showView("viewLogin");
+      loadParticipation();
+    });
 
     async function loadParticipation() {
       try {
@@ -366,30 +438,30 @@
           const already = submittedHashes.has(h2);
           document.getElementById("pinStepBox").classList.remove("hidden");
           document.getElementById("voterPinInput").value = "";
-          document.getElementById("pinStepMode").textContent = already ? "투표 수정" : "신규 참여";
+          document.getElementById("pinStepMode").textContent = already ? "내 투표 수정" : "신규 참여";
           document.getElementById("pinStepDesc").textContent = already
-            ? "이미 투표하셨어요! 수정하려면 아까 정한 숫자 4자리를 입력하세요."
+            ? "이미 투표하셨어요! 수정하려면 정한 숫자 4자리를 입력하세요."
             : "나중에 투표를 수정할 때 쓸 숫자 4자리를 정해주세요.";
-          const sb = document.getElementById("startBtn");
-          sb.disabled = false;
-          sb.className = "w-full h-12 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg hover:opacity-95";
-          sb.textContent = already ? `${name}님, 내 투표 수정하기 →` : `${name}님, 투표 시작하기 →`;
+          const lb = document.getElementById("loginBtn");
+          lb.disabled = false;
+          lb.className = "w-full h-12 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg hover:opacity-95";
+          lb.textContent = already ? `${name}님 로그인 · 수정하기 →` : `${name}님 로그인 · 투표 시작 →`;
           renderSelfGrid();
         });
         grid.appendChild(btn);
       }
     }
 
-    document.getElementById("startBtn").addEventListener("click", async () => {
+    document.getElementById("loginBtn").addEventListener("click", async () => {
       if (!selectedSelf) return;
       const pin = document.getElementById("voterPinInput").value.trim();
       if (!/^\d{4}$/.test(pin)) {
         showToast("숫자 4자리 비밀번호를 입력해 주세요!");
         return;
       }
-      const btn = document.getElementById("startBtn");
+      const btn = document.getElementById("loginBtn");
       btn.disabled = true;
-      btn.textContent = "확인 중...";
+      btn.textContent = "로그인 확인 중...";
       try {
         const vHash = await sha256(selectedSelf);
         const pHash = await sha256(selectedSelf + ":pin:" + pin);
@@ -400,7 +472,7 @@
           if (savedPinHash && savedPinHash !== pHash) {
             showToast("비밀번호가 맞지 않아요!");
             btn.disabled = false;
-            btn.textContent = `${selectedSelf}님, 내 투표 수정하기 →`;
+            btn.textContent = `${selectedSelf}님 로그인 · 수정하기 →`;
             return;
           }
           editingRowId = row.id;
@@ -412,13 +484,15 @@
           currentPinHash = pHash;
           draftAnswers = {};
         }
+        isLoggedIn = true;
+        document.getElementById("loggedInName").textContent = `${selectedSelf}님 로그인 중`;
         currentQ = 0;
         showView("viewStage");
         renderQuestion();
       } catch (e) {
         showToast("오류가 발생했어요. 다시 시도해 주세요.");
         btn.disabled = false;
-        btn.textContent = `${selectedSelf}님, 투표 시작하기 →`;
+        btn.textContent = `${selectedSelf}님 로그인 →`;
       }
     });
 
@@ -528,15 +602,18 @@
         } else {
           const ex = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id`);
           if (ex && ex.length > 0) {
-            await sbFetch(`swim_awards_responses?id=eq.${ex[0].id}`, {
+            editingRowId = ex[0].id;
+            await sbFetch(`swim_awards_responses?id=eq.${editingRowId}`, {
               method: "PATCH",
               body: JSON.stringify({ answers: payloadAnswers })
             });
           } else {
-            await sbFetch("swim_awards_responses", {
+            const ins = await sbFetch("swim_awards_responses", {
               method: "POST",
+              headers: { "Prefer": "return=representation" },
               body: JSON.stringify({ voter_hash: vHash, answers: payloadAnswers })
             });
+            if (ins && ins[0]) editingRowId = ins[0].id;
           }
         }
         launchConfetti();
@@ -675,15 +752,45 @@
     }
 
     async function loadResults() {
-      cachedResponses = await sbFetch("swim_awards_responses?select=answers,created_at&order=created_at.asc") || [];
+      cachedResponses = await sbFetch("swim_awards_responses?select=id,voter_hash,answers,created_at&order=created_at.asc") || [];
+      cachedBoard = await sbFetch("swim_awards_board?select=*&order=created_at.desc") || [];
       document.getElementById("awardsTotal").textContent = `총 ${cachedResponses.length}명 참여`;
-      document.getElementById("adminSummary").textContent = `총 ${cachedResponses.length} / ${MEMBERS.length}명 참여`;
+      document.getElementById("adminSummary").textContent = `총 ${cachedResponses.length} / ${MEMBERS.length}명 참여 · 게시글/댓글 ${cachedBoard.length}건`;
       renderPresentation();
-      renderAdminList();
+      await renderAdmin();
     }
 
     document.getElementById("pRefresh").addEventListener("click", loadResults);
     document.getElementById("adminRefreshBtn").addEventListener("click", loadResults);
+
+    // Admin Sub-Tabs
+    function switchAdminTab(tab) {
+      adminTab = tab;
+      document.getElementById("aTabStats").className = `flex-1 py-2 rounded-lg text-xs font-bold ${tab === "stats" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("aTabVotes").className = `flex-1 py-2 rounded-lg text-xs font-bold ${tab === "votes" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("aTabBoard").className = `flex-1 py-2 rounded-lg text-xs font-bold ${tab === "board" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("adminPaneStats").classList.toggle("hidden", tab !== "stats");
+      document.getElementById("adminPaneVotes").classList.toggle("hidden", tab !== "votes");
+      document.getElementById("adminPaneBoard").classList.toggle("hidden", tab !== "board");
+    }
+    document.getElementById("aTabStats").addEventListener("click", () => switchAdminTab("stats"));
+    document.getElementById("aTabVotes").addEventListener("click", () => switchAdminTab("votes"));
+    document.getElementById("aTabBoard").addEventListener("click", () => switchAdminTab("board"));
+
+    document.getElementById("resetAllVotesBtn").addEventListener("click", async () => {
+      if (!confirm("⚠️ 저장된 모든 투표 데이터를 초기화할까요? 되돌릴 수 없습니다.")) return;
+      await sbFetch("swim_awards_responses?id=gt.0", { method: "DELETE" });
+      showToast("전체 투표가 초기화됐어요!");
+      await loadResults();
+      await loadParticipation();
+    });
+
+    document.getElementById("resetAllBoardBtn").addEventListener("click", async () => {
+      if (!confirm("⚠️ 익명게시판의 모든 글과 댓글을 초기화할까요? 되돌릴 수 없습니다.")) return;
+      await sbFetch("swim_awards_board?id=gt.0", { method: "DELETE" });
+      showToast("익명게시판이 초기화됐어요!");
+      await loadResults();
+    });
 
     function getStats(q) {
       const counts = {}, reasons = [];
@@ -721,7 +828,6 @@
       document.getElementById("pVoteCount").textContent = `유효 투표 ${totalVotes}건`;
       document.getElementById("pTitle").textContent = q.text;
 
-      // Reset winner reveal
       const rb = document.getElementById("pRevealBtn");
       const rk = document.getElementById("pRankBox");
       if (q.type === "free") {
@@ -744,7 +850,6 @@
         `).join("") : `<div class="text-xs text-zinc-400 text-center">아직 투표가 없어요.</div>`;
       }
 
-      // Flip cards for reasons
       const grid = document.getElementById("pReasonsGrid");
       if (!reasons.length) {
         grid.innerHTML = `<div class="col-span-full text-xs text-zinc-500 text-center py-4">아직 등록된 이유 카드가 없어요.</div>`;
@@ -781,9 +886,9 @@
     document.getElementById("pPrev").addEventListener("click", () => { if (presentIdx > 0) { presentIdx--; renderPresentation(); } });
     document.getElementById("pNext").addEventListener("click", () => { if (presentIdx < QUESTIONS.length - 1) { presentIdx++; renderPresentation(); } });
 
-    function renderAdminList() {
-      const box = document.getElementById("adminList");
-      box.innerHTML = QUESTIONS.map(q => {
+    async function renderAdmin() {
+      // 1. Stats pane
+      document.getElementById("adminPaneStats").innerHTML = QUESTIONS.map(q => {
         const { ranked, reasons } = getStats(q);
         const top = ranked[0]?.[1] || 1;
         return `
@@ -799,6 +904,82 @@
             ${reasons.map(r => `<div class="text-xs text-zinc-300 bg-zinc-900 rounded-xl px-3 py-2 mt-1.5">💬 ${esc(r)}</div>`).join("")}
           </div>`;
       }).join("");
+
+      // 2. Votes management pane
+      const hashSet = new Set(cachedResponses.map(r => r.voter_hash));
+      const hashToName = {};
+      const statusHtml = [];
+      for (const name of MEMBERS) {
+        const h = await sha256(name);
+        hashToName[h] = name;
+        const ok = hashSet.has(h);
+        statusHtml.push(`
+          <div class="px-2 py-1.5 rounded-lg border text-[11px] font-bold text-center ${
+            ok ? "bg-lime-400/10 border-lime-400/35 text-lime-300" : "bg-zinc-900 border-white/10 text-zinc-500"
+          }">${esc(name)} ${ok ? "✓" : ""}</div>
+        `);
+      }
+      document.getElementById("adminMemberStatus").innerHTML = statusHtml.join("");
+
+      const voteRowsEl = document.getElementById("adminVoteRows");
+      if (!cachedResponses.length) {
+        voteRowsEl.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">저장된 투표 데이터가 없어요.</div>`;
+      } else {
+        voteRowsEl.innerHTML = cachedResponses.map((r, i) => {
+          const dt = new Date(r.created_at);
+          const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+          const name = hashToName[r.voter_hash] || `익명 #${r.id}`;
+          return `
+            <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-white">${i + 1}. ${esc(name)}</div>
+                <div class="text-[11px] text-zinc-500">ID #${r.id} · ${tStr}</div>
+              </div>
+              <button data-del-vote="${r.id}" class="h-8 px-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/25">삭제</button>
+            </div>`;
+        }).join("");
+        voteRowsEl.querySelectorAll("[data-del-vote]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("이 투표 데이터를 삭제할까요?")) return;
+            await sbFetch(`swim_awards_responses?id=eq.${btn.dataset.delVote}`, { method: "DELETE" });
+            showToast("삭제됐어요!");
+            await loadResults();
+            await loadParticipation();
+          });
+        });
+      }
+
+      // 3. Board management pane
+      const boardRowsEl = document.getElementById("adminBoardRows");
+      if (!cachedBoard.length) {
+        boardRowsEl.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">게시글이 없어요.</div>`;
+      } else {
+        boardRowsEl.innerHTML = cachedBoard.map(p => {
+          const dt = new Date(p.created_at);
+          const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+          const badge = p.parent_id ? `<span class="text-[10px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded">댓글</span>` : `<span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded">글</span>`;
+          return `
+            <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  ${badge}
+                  <span class="text-xs font-bold text-white">${esc(p.nickname || "익명")}</span>
+                  <span class="text-[11px] text-zinc-500">${tStr}</span>
+                </div>
+                <div class="text-xs text-zinc-300 break-words">${esc(p.content)}</div>
+              </div>
+              <button data-del-post="${p.id}" class="h-8 px-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold shrink-0 hover:bg-rose-500/25">삭제</button>
+            </div>`;
+        }).join("");
+        boardRowsEl.querySelectorAll("[data-del-post]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("이 글(또는 댓글)을 삭제할까요?")) return;
+            await sbFetch(`swim_awards_board?id=eq.${btn.dataset.delPost}`, { method: "DELETE" });
+            showToast("삭제됐어요!");
+            await loadResults();
+          });
+        });
+      }
     }
 
     function launchConfetti() {
