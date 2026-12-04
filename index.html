@@ -440,6 +440,7 @@
       "물범", "흰수염고래", "하프물범", "바다사자", "플라밍고"
     ];
 
+    let registeredHashes = new Set();
     let submittedHashes = new Set();
     let selectedSelf = "";
     let isLoggedIn = false;
@@ -572,6 +573,7 @@
     async function loadParticipation() {
       try {
         const rows = await sbFetch("swim_awards_responses?select=voter_hash,answers");
+        registeredHashes = new Set((rows || []).map(r => r.voter_hash));
         submittedHashes = new Set((rows || []).filter(r => hasVotedAnswers(r.answers)).map(r => r.voter_hash));
         document.getElementById("partPill").textContent = `✨ 수영모임 송년회 · ${submittedHashes.size} / ${MEMBERS.length}명 참여`;
         renderSelfGrid();
@@ -595,17 +597,17 @@
         btn.addEventListener("click", async () => {
           selectedSelf = name;
           const h2 = await sha256(name);
-          const already = submittedHashes.has(h2);
+          const already = registeredHashes.has(h2);
           document.getElementById("pinStepBox").classList.remove("hidden");
           document.getElementById("voterPinInput").value = "";
-          document.getElementById("pinStepMode").textContent = already ? "내 투표 수정" : "신규 참여";
+          document.getElementById("pinStepMode").textContent = already ? "비밀번호 확인" : "신규 가입";
           document.getElementById("pinStepDesc").textContent = already
-            ? "이미 투표하셨어요! 수정하려면 정한 숫자 4자리를 입력하세요."
-            : "나중에 투표를 수정할 때 쓸 숫자 4자리를 정해주세요.";
+            ? "이미 계정이 있어요! 설정한 숫자 4자리를 입력하세요."
+            : "앞으로 로그인할 때 쓸 숫자 4자리 비밀번호를 정해주세요.";
           const lb = document.getElementById("loginBtn");
           lb.disabled = false;
           lb.className = "w-full h-12 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg hover:opacity-95";
-          lb.textContent = already ? `${name}님 로그인 →` : `${name}님 로그인 · 시작하기 →`;
+          lb.textContent = already ? `${name}님 로그인 →` : `${name}님 가입하고 시작 →`;
           renderSelfGrid();
         });
         grid.appendChild(btn);
@@ -642,8 +644,14 @@
           delete draftAnswers._pin_hash;
           delete draftAnswers._profile;
         } else {
-          editingRowId = null;
+          const ins = await sbFetch("swim_awards_responses", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({ voter_hash: vHash, answers: { _pin_hash: pHash } })
+          });
+          editingRowId = (ins && ins[0] && ins[0].id) || null;
           currentPinHash = pHash;
+          registeredHashes.add(vHash);
           myProfileData = null;
           draftAnswers = {};
         }
