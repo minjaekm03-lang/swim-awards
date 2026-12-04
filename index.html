@@ -1005,15 +1005,50 @@
           const dt = new Date(r.created_at);
           const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
           const name = hashToName[r.voter_hash] || `익명 #${r.id}`;
+          const detailHtml = QUESTIONS.map(q => {
+            const a = (r.answers || {})[q.id];
+            if (!a) return "";
+            if (q.type === "free") {
+              return `
+                <div class="bg-zinc-900/80 rounded-xl px-3 py-2">
+                  <div class="text-[11px] font-bold text-purple-300">Q${q.id}. ${esc(q.award)}</div>
+                  <div class="text-xs text-zinc-200 mt-0.5 break-words">${esc(a.note || "-")}</div>
+                </div>`;
+            }
+            return `
+              <div class="bg-zinc-900/80 rounded-xl px-3 py-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-purple-300">Q${q.id}. ${esc(q.award)}</span>
+                  <span class="text-xs font-extrabold text-lime-300">→ ${esc(a.pick || "-")}</span>
+                </div>
+                ${a.note ? `<div class="text-xs text-zinc-300 mt-1 break-words">${esc(a.note)}</div>` : ""}
+              </div>`;
+          }).join("");
+
           return `
-            <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-extrabold text-white">${i + 1}. ${esc(name)}</div>
-                <div class="text-[11px] text-zinc-500">ID #${r.id} · ${tStr}</div>
+            <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-white">${i + 1}. ${esc(name)}</div>
+                  <div class="text-[11px] text-zinc-500">ID #${r.id} · ${tStr}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button data-toggle-vote="${r.id}" class="h-8 px-3 rounded-lg bg-zinc-900 border border-white/10 text-zinc-200 text-xs font-bold hover:bg-zinc-800">내역 보기 ▾</button>
+                  <button data-del-vote="${r.id}" class="h-8 px-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/25">삭제</button>
+                </div>
               </div>
-              <button data-del-vote="${r.id}" class="h-8 px-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold hover:bg-rose-500/25">삭제</button>
+              <div data-vote-detail="${r.id}" class="hidden mt-3 pt-3 border-t border-white/10 space-y-1.5">
+                ${detailHtml || `<div class="text-xs text-zinc-500">응답 내역이 없어요.</div>`}
+              </div>
             </div>`;
         }).join("");
+        voteRowsEl.querySelectorAll("[data-toggle-vote]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const box = voteRowsEl.querySelector(`[data-vote-detail="${btn.dataset.toggleVote}"]`);
+            const isHidden = box.classList.toggle("hidden");
+            btn.textContent = isHidden ? "내역 보기 ▾" : "접기 ▴";
+          });
+        });
         voteRowsEl.querySelectorAll("[data-del-vote]").forEach(btn => {
           btn.addEventListener("click", async () => {
             if (!confirm("이 투표 데이터를 삭제할까요?")) return;
