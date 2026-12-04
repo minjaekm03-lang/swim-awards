@@ -436,6 +436,19 @@
     <button id="fAdmin" class="hidden hover:text-white transition font-semibold">⚙️ 관리자</button>
   </footer>
 
+  <!-- NEW DM POPUP MODAL -->
+  <div id="dmAlertModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs glass-card rounded-3xl p-6 text-center shadow-2xl fade-up">
+      <div class="text-4xl mb-2">💌</div>
+      <h3 class="text-base font-black text-white mb-1">새 쪽지가 도착했어요!</h3>
+      <p id="dmAlertDesc" class="text-xs text-zinc-300 mb-5">확인하지 않은 쪽지가 있어요.</p>
+      <div class="flex gap-2">
+        <button id="dmAlertClose" class="flex-1 h-10 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold text-zinc-300">나중에</button>
+        <button id="dmAlertGo" class="flex-1 h-10 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-xs font-extrabold text-white">쪽지함 보기 →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PIN MODAL -->
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xs glass-card rounded-3xl p-6 text-center shadow-2xl">
@@ -568,7 +581,9 @@
       document.getElementById("fAdmin").classList.toggle("hidden", !isAdminUser);
     }
 
-    async function checkMyDMCount() {
+    let latestMyDMId = 0;
+
+    async function checkMyDMCount(showPopup = false) {
       if (!selectedSelf) return;
       try {
         const rows = await sbFetch(`swim_awards_board?select=id&nickname=eq.__DM__:${encodeURIComponent(selectedSelf)}&order=id.desc`) || [];
@@ -577,16 +592,28 @@
         navBtn.textContent = cnt ? `💌 쪽지(${cnt})` : "💌 쪽지";
         document.getElementById("menuDMBadge").textContent = cnt ? `받은 쪽지 ${cnt}통 →` : "열기 →";
         if (cnt > 0) {
-          const latestId = rows[0].id;
+          latestMyDMId = rows[0].id;
           const seenKey = `swim_dm_seen_id_${selectedSelf}`;
           const prevSeen = Number(localStorage.getItem(seenKey) || "0");
-          if (latestId > prevSeen) {
-            showToast("💌 새 쪽지가 도착했어요! 쪽지함을 확인해 보세요.");
-            localStorage.setItem(seenKey, String(latestId));
+          const unreadCount = rows.filter(r => r.id > prevSeen).length;
+          if (showPopup && unreadCount > 0) {
+            document.getElementById("dmAlertDesc").textContent = `확인하지 않은 새 쪽지가 ${unreadCount}통 있어요!`;
+            document.getElementById("dmAlertModal").classList.remove("hidden");
           }
         }
       } catch (e) { console.error(e); }
     }
+
+    document.getElementById("dmAlertClose").addEventListener("click", () => {
+      if (selectedSelf && latestMyDMId) localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(latestMyDMId));
+      document.getElementById("dmAlertModal").classList.add("hidden");
+    });
+    document.getElementById("dmAlertGo").addEventListener("click", () => {
+      if (selectedSelf && latestMyDMId) localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(latestMyDMId));
+      document.getElementById("dmAlertModal").classList.add("hidden");
+      showView("viewDM");
+      loadDMs();
+    });
 
     function openMenu() {
       document.getElementById("menuGreeting").textContent = `${selectedSelf}님, 반가워요!`;
@@ -751,7 +778,7 @@
         }
         isLoggedIn = true;
         document.getElementById("loggedInName").textContent = `${selectedSelf}님 로그인 중`;
-        checkMyDMCount();
+        checkMyDMCount(true);
         if (!myProfileData) {
           showToast("처음 오셨네요! 먼저 프로필 카드를 작성해 주세요 ✨");
           openProfileEdit();
@@ -1027,16 +1054,24 @@
         const rows = await sbFetch("swim_awards_board?select=*&nickname=like.__DM__:*&order=created_at.desc") || [];
         const inbox = [];
         const sent = [];
+        const repliesByParent = {};
         rows.forEach(r => {
           const to = (r.nickname || "").slice("__DM__:".length);
           let payload = {};
           try { payload = JSON.parse(r.content || "{}"); } catch { payload = { from: "익명", fromReal: "", anon: true, text: r.content }; }
-          if (to === selectedSelf) inbox.push({ id: r.id, to, ...payload, created_at: r.created_at });
-          if (payload.fromReal === selectedSelf) sent.push({ id: r.id, to, ...payload, created_at: r.created_at });
+          const item = { id: r.id, to, parent_id: r.parent_id, ...payload, created_at: r.created_at };
+          if (r.parent_id) {
+            (repliesByParent[r.parent_id] ||= []).push(item);
+          }
+          if (to === selectedSelf) inbox.push(item);
+          if (payload.fromReal === selectedSelf) sent.push(item);
         });
 
         document.getElementById("dmInboxCnt").textContent = inbox.length;
         document.getElementById("dmSentCnt").textContent = sent.length;
+        if (inbox.length > 0 && selectedSelf) {
+          localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(inbox[0].id));
+        }
 
         const list = document.getElementById("dmList");
         const target = dmTab === "inbox" ? inbox : sent;
@@ -1047,6 +1082,17 @@
         list.innerHTML = target.map(m => {
           const dt = new Date(m.created_at);
           const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+          const childReplies = (repliesByParent[m.id] || []).slice().reverse();
+          const repliesHtml = childReplies.length ? `
+            <div class="mt-2.5 ml-3 pl-2.5 border-l border-rose-400/35 space-y-1.5">
+              ${childReplies.map(rp => `
+                <div class="text-xs">
+                  <span class="text-[11px] font-bold ${rp.anon ? "text-purple-300" : "text-cyan-300"} mr-1.5">↳ ${rp.anon ? "익명" : esc(rp.from)}</span>
+                  <span class="text-zinc-300 break-words">${esc(rp.text)}</span>
+                </div>
+              `).join("")}
+            </div>` : "";
+
           if (dmTab === "inbox") {
             const senderLabel = m.anon ? "🎭 익명의 모임원" : `🙋 ${esc(m.from)}`;
             return `
@@ -1056,23 +1102,67 @@
                   <span class="text-[11px] text-zinc-500">${tStr}</span>
                 </div>
                 <div class="text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap break-words">${esc(m.text)}</div>
-                ${!m.anon && m.from ? `<button type="button" data-reply-to="${esc(m.from)}" class="mt-2 text-[11px] font-bold text-rose-300 hover:underline">↩️ ${esc(m.from)}님께 답장하기</button>` : ""}
+                ${repliesHtml}
+                ${m.fromReal ? `
+                  <div class="mt-2">
+                    <button type="button" data-dm-reply-toggle="${m.id}" class="text-[11px] font-bold text-rose-300 hover:underline">↩️ 답장하기</button>
+                  </div>
+                  <div data-dm-reply-box="${m.id}" class="hidden mt-2 pt-2 border-t border-white/10 space-y-2">
+                    <div class="flex gap-1.5">
+                      <input type="text" maxlength="200" placeholder="답장 내용을 입력하세요..." data-dm-reply-input="${m.id}" class="flex-1 h-9 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
+                      <button type="button" data-dm-reply-send="${m.id}" data-dm-to="${esc(m.fromReal)}" data-dm-to-anon="${m.anon ? "1" : "0"}" class="h-9 px-3 rounded-xl bg-rose-500 text-xs font-bold text-white shrink-0">보내기</button>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer">
+                      <input type="checkbox" data-dm-reply-anon="${m.id}" class="accent-purple-500" />
+                      <span>🎭 나도 익명으로 답장하기</span>
+                    </label>
+                  </div>
+                ` : ""}
               </div>`;
           }
+          const targetLabel = m.replyToAnon ? "🎭 익명의 모임원" : `${esc(m.to)}님`;
           return `
             <div class="bg-zinc-950/85 border border-white/10 rounded-2xl p-3.5">
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-xs font-extrabold text-lime-300">→ ${esc(m.to)}님에게 ${m.anon ? "(🎭 익명)" : "(실명)"}</span>
+                <span class="text-xs font-extrabold text-lime-300">→ ${targetLabel}에게 ${m.anon ? "(🎭 익명)" : "(실명)"}</span>
                 <span class="text-[11px] text-zinc-500">${tStr}</span>
               </div>
               <div class="text-xs sm:text-sm text-zinc-200 whitespace-pre-wrap break-words">${esc(m.text)}</div>
+              ${repliesHtml}
             </div>`;
         }).join("");
 
-        list.querySelectorAll("[data-reply-to]").forEach(btn => {
+        list.querySelectorAll("[data-dm-reply-toggle]").forEach(btn => {
           btn.addEventListener("click", () => {
-            document.getElementById("dmRecipient").value = btn.dataset.replyTo;
-            document.getElementById("dmContent").focus();
+            const box = list.querySelector(`[data-dm-reply-box="${btn.dataset.dmReplyToggle}"]`);
+            box.classList.toggle("hidden");
+            if (!box.classList.contains("hidden")) {
+              list.querySelector(`[data-dm-reply-input="${btn.dataset.dmReplyToggle}"]`).focus();
+            }
+          });
+        });
+
+        list.querySelectorAll("[data-dm-reply-send]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.dmReplySend;
+            const toReal = btn.dataset.dmTo;
+            const replyToAnon = btn.dataset.dmToAnon === "1";
+            const inp = list.querySelector(`[data-dm-reply-input="${id}"]`);
+            const text = inp.value.trim();
+            if (!text || !toReal) return;
+            const anon = list.querySelector(`[data-dm-reply-anon="${id}"]`).checked;
+            btn.disabled = true;
+            try {
+              const payload = JSON.stringify({ from: anon ? "익명" : selectedSelf, fromReal: selectedSelf, anon, replyToAnon, text });
+              await sbFetch("swim_awards_board", {
+                method: "POST",
+                body: JSON.stringify({ nickname: `__DM__:${toReal}`, content: payload, likes: 0, parent_id: Number(id) })
+              });
+              showToast("답장을 보냈어요!");
+              await loadDMs();
+            } finally {
+              btn.disabled = false;
+            }
           });
         });
       } catch (e) { console.error(e); }
