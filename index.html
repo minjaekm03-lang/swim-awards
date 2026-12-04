@@ -556,6 +556,7 @@
     });
     document.getElementById("logoutBtn").addEventListener("click", () => {
       isLoggedIn = false;
+      unlocked = false;
       selectedSelf = "";
       currentPinHash = "";
       editingRowId = null;
@@ -1095,6 +1096,9 @@
       unlocked = true;
       document.getElementById("pinModal").classList.add("hidden");
       openTarget();
+    });
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("pinEnter").click();
     });
 
     async function openTarget() {
