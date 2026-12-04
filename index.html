@@ -318,11 +318,11 @@
         </div>
       </div>
 
-      <div class="flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-xl mb-3">
-        <button id="dmTabInbox" class="flex-1 py-2 rounded-lg text-xs font-bold bg-zinc-800 text-white">📥 받은 쪽지 (<span id="dmInboxCnt">0</span>)</button>
-        <button id="dmTabSent" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white">📤 보낸 쪽지 (<span id="dmSentCnt">0</span>)</button>
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-extrabold text-zinc-300">💬 내 쪽지 대화 목록 (<span id="dmThreadCnt">0</span>)</span>
+        <button id="dmRefreshBtn" type="button" class="text-xs font-bold text-cyan-300 hover:underline">🔄 새로고침</button>
       </div>
-      <div id="dmList" class="space-y-2.5"></div>
+      <div id="dmList" class="space-y-3"></div>
     </section>
 
     <!-- VIEW 4: ANONYMOUS BOARD WITH COMMENTS -->
@@ -1030,8 +1030,7 @@
       }
     });
 
-    // Direct Messages (쪽지)
-    let dmTab = "inbox";
+    // Direct Messages (쪽지 — 통합 대화 흐름)
     document.getElementById("dmAnonToggle").addEventListener("click", () => {
       const btn = document.getElementById("dmAnonToggle");
       const next = btn.dataset.anon === "1" ? "0" : "1";
@@ -1045,8 +1044,7 @@
       }
     });
 
-    document.getElementById("dmTabInbox").addEventListener("click", () => { dmTab = "inbox"; loadDMs(); });
-    document.getElementById("dmTabSent").addEventListener("click", () => { dmTab = "sent"; loadDMs(); });
+    document.getElementById("dmRefreshBtn").addEventListener("click", loadDMs);
 
     async function loadDMs() {
       const sel = document.getElementById("dmRecipient");
@@ -1055,117 +1053,125 @@
       sel.innerHTML = others.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
       if (prevVal && others.includes(prevVal)) sel.value = prevVal;
 
-      document.getElementById("dmTabInbox").className = `flex-1 py-2 rounded-lg text-xs font-bold ${dmTab === "inbox" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("dmTabSent").className = `flex-1 py-2 rounded-lg text-xs font-bold ${dmTab === "sent" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white"}`;
-
       try {
-        const rows = await sbFetch("swim_awards_board?select=*&nickname=like.__DM__:*&order=created_at.desc") || [];
-        const inbox = [];
-        const sent = [];
-        const repliesByParent = {};
-        rows.forEach(r => {
+        const rows = await sbFetch("swim_awards_board?select=*&nickname=like.__DM__:*&order=created_at.asc") || [];
+        const parsed = rows.map(r => {
           const to = (r.nickname || "").slice("__DM__:".length);
           let payload = {};
           try { payload = JSON.parse(r.content || "{}"); } catch { payload = { from: "익명", fromReal: "", anon: true, text: r.content }; }
-          const item = { id: r.id, to, parent_id: r.parent_id, ...payload, created_at: r.created_at };
-          if (r.parent_id) {
-            (repliesByParent[r.parent_id] ||= []).push(item);
-          }
-          if (to === selectedSelf) inbox.push(item);
-          if (payload.fromReal === selectedSelf) sent.push(item);
+          return { id: r.id, to, parent_id: r.parent_id, ...payload, created_at: r.created_at };
         });
 
-        document.getElementById("dmInboxCnt").textContent = inbox.length;
-        document.getElementById("dmSentCnt").textContent = sent.length;
-        if (inbox.length > 0 && selectedSelf) {
-          localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(inbox[0].id));
+        const byId = {};
+        parsed.forEach(m => { byId[m.id] = m; });
+
+        // Group replies under root thread id
+        const repliesByRoot = {};
+        parsed.filter(m => m.parent_id).forEach(m => {
+          let rootId = m.parent_id;
+          while (byId[rootId] && byId[rootId].parent_id) rootId = byId[rootId].parent_id;
+          (repliesByRoot[rootId] ||= []).push(m);
+        });
+
+        // Threads involving selectedSelf
+        const myThreads = parsed.filter(m => !m.parent_id).filter(root => {
+          const reps = repliesByRoot[root.id] || [];
+          return root.to === selectedSelf || root.fromReal === selectedSelf || reps.some(rp => rp.to === selectedSelf || rp.fromReal === selectedSelf);
+        }).sort((a, b) => {
+          const aLast = (repliesByRoot[a.id]?.slice(-1)[0]?.id) || a.id;
+          const bLast = (repliesByRoot[b.id]?.slice(-1)[0]?.id) || b.id;
+          return bLast - aLast;
+        });
+
+        // Mark all messages addressed to selectedSelf as read
+        const myIncoming = parsed.filter(m => m.to === selectedSelf);
+        if (myIncoming.length > 0 && selectedSelf) {
+          const maxId = Math.max(...myIncoming.map(m => m.id));
+          localStorage.setItem(`swim_dm_seen_id_${selectedSelf}`, String(maxId));
         }
-        updateDMRedDot(0, inbox.length);
+        updateDMRedDot(0, myIncoming.length);
+        document.getElementById("dmThreadCnt").textContent = myThreads.length;
 
         const list = document.getElementById("dmList");
-        const target = dmTab === "inbox" ? inbox : sent;
-        if (!target.length) {
-          list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">${dmTab === "inbox" ? "아직 받은 쪽지가 없어요." : "아직 보낸 쪽지가 없어요."}</div>`;
+        if (!myThreads.length) {
+          list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">아직 주고받은 쪽지가 없어요.</div>`;
           return;
         }
-        list.innerHTML = target.map(m => {
-          const dt = new Date(m.created_at);
-          const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-          const childReplies = (repliesByParent[m.id] || []).slice().reverse();
-          const repliesHtml = childReplies.length ? `
-            <div class="mt-2.5 ml-3 pl-2.5 border-l border-rose-400/35 space-y-1.5">
-              ${childReplies.map(rp => `
-                <div class="text-xs">
-                  <span class="text-[11px] font-bold ${rp.anon ? "text-purple-300" : "text-cyan-300"} mr-1.5">↳ ${rp.anon ? "익명" : esc(rp.from)}</span>
-                  <span class="text-zinc-300 break-words">${esc(rp.text)}</span>
-                </div>
-              `).join("")}
-            </div>` : "";
 
-          if (dmTab === "inbox") {
-            const senderLabel = m.anon ? "🎭 익명의 모임원" : `🙋 ${esc(m.from)}`;
-            return `
-              <div class="bg-zinc-950/85 border ${m.anon ? "border-purple-500/30" : "border-white/10"} rounded-2xl p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <span class="text-xs font-extrabold ${m.anon ? "text-purple-300" : "text-cyan-300"}">${senderLabel}</span>
-                  <span class="text-[11px] text-zinc-500">${tStr}</span>
-                </div>
-                <div class="text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap break-words">${esc(m.text)}</div>
-                ${repliesHtml}
-                ${m.fromReal ? `
-                  <div class="mt-2">
-                    <button type="button" data-dm-reply-toggle="${m.id}" class="text-[11px] font-bold text-rose-300 hover:underline">↩️ 답장하기</button>
-                  </div>
-                  <div data-dm-reply-box="${m.id}" class="hidden mt-2 pt-2 border-t border-white/10 space-y-2">
-                    <div class="flex gap-1.5">
-                      <input type="text" maxlength="200" placeholder="답장 내용을 입력하세요..." data-dm-reply-input="${m.id}" class="flex-1 h-9 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
-                      <button type="button" data-dm-reply-send="${m.id}" data-dm-to="${esc(m.fromReal)}" data-dm-to-anon="${m.anon ? "1" : "0"}" class="h-9 px-3 rounded-xl bg-rose-500 text-xs font-bold text-white shrink-0">보내기</button>
-                    </div>
-                    <label class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer">
-                      <input type="checkbox" data-dm-reply-anon="${m.id}" class="accent-purple-500" />
-                      <span>🎭 나도 익명으로 답장하기</span>
-                    </label>
-                  </div>
-                ` : ""}
-              </div>`;
+        list.innerHTML = myThreads.map(root => {
+          const msgs = [root, ...(repliesByRoot[root.id] || [])];
+          const iAmStarter = root.fromReal === selectedSelf;
+          const counterpartReal = iAmStarter ? root.to : root.fromReal;
+          const keepAnonLocked = iAmStarter && Boolean(root.anon);
+
+          let headerTitle = "";
+          if (iAmStarter) {
+            headerTitle = `${esc(root.to)}님과의 대화 ${root.anon ? '<span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full ml-1">🎭 익명 발신</span>' : ""}`;
+          } else {
+            headerTitle = root.anon
+              ? `🎭 익명의 모임원과의 대화`
+              : `🙋 ${esc(root.fromReal || root.from)}님과의 대화`;
           }
-          const targetLabel = m.replyToAnon ? "🎭 익명의 모임원" : `${esc(m.to)}님`;
+
+          const bubblesHtml = msgs.map(m => {
+            const isMine = m.fromReal === selectedSelf;
+            const dt = new Date(m.created_at);
+            const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+            const senderTag = isMine
+              ? (m.anon ? "나 (🎭 익명)" : "나")
+              : (m.anon ? "🎭 익명" : esc(m.fromReal || m.from));
+
+            return `
+              <div class="flex flex-col ${isMine ? "items-end" : "items-start"}">
+                <div class="text-[10px] font-bold ${isMine ? "text-purple-300" : "text-cyan-300"} mb-1 px-1">${senderTag} · ${tStr}</div>
+                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm whitespace-pre-wrap break-words ${
+                  isMine
+                    ? "bg-purple-600/30 border border-purple-500/40 text-white"
+                    : "bg-zinc-900 border border-white/10 text-zinc-100"
+                }">${esc(m.text)}</div>
+              </div>`;
+          }).join("");
+
           return `
-            <div class="bg-zinc-950/85 border border-white/10 rounded-2xl p-3.5">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-xs font-extrabold text-lime-300">→ ${targetLabel}에게 ${m.anon ? "(🎭 익명)" : "(실명)"}</span>
-                <span class="text-[11px] text-zinc-500">${tStr}</span>
+            <div class="bg-zinc-950/85 border ${root.anon ? "border-purple-500/30" : "border-white/10"} rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                <span class="text-xs font-extrabold text-white">${headerTitle}</span>
+                <span class="text-[11px] text-zinc-500">${msgs.length}개</span>
               </div>
-              <div class="text-xs sm:text-sm text-zinc-200 whitespace-pre-wrap break-words">${esc(m.text)}</div>
-              ${repliesHtml}
+              <div class="space-y-2.5">${bubblesHtml}</div>
+              ${counterpartReal ? `
+                <div class="pt-2 border-t border-white/10 space-y-2">
+                  <div class="flex gap-1.5">
+                    <input type="text" maxlength="200" placeholder="답장 보내기..." data-dm-reply-input="${root.id}" class="flex-1 h-9 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
+                    <button type="button" data-dm-reply-send="${root.id}" data-dm-to="${esc(counterpartReal)}" data-dm-lock-anon="${keepAnonLocked ? "1" : "0"}" class="h-9 px-3.5 rounded-xl bg-rose-500 text-xs font-bold text-white shrink-0 hover:bg-rose-400">전송</button>
+                  </div>
+                  ${keepAnonLocked
+                    ? `<div class="text-[11px] font-bold text-purple-300">🔒 익명으로 시작한 대화라 답장도 자동으로 익명으로 전송돼요</div>`
+                    : `<label class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer">
+                        <input type="checkbox" data-dm-reply-anon="${root.id}" class="accent-purple-500" />
+                        <span>🎭 익명으로 답장하기</span>
+                      </label>`}
+                </div>
+              ` : ""}
             </div>`;
         }).join("");
 
-        list.querySelectorAll("[data-dm-reply-toggle]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const box = list.querySelector(`[data-dm-reply-box="${btn.dataset.dmReplyToggle}"]`);
-            box.classList.toggle("hidden");
-            if (!box.classList.contains("hidden")) {
-              list.querySelector(`[data-dm-reply-input="${btn.dataset.dmReplyToggle}"]`).focus();
-            }
-          });
-        });
-
         list.querySelectorAll("[data-dm-reply-send]").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const id = btn.dataset.dmReplySend;
+            const rootId = btn.dataset.dmReplySend;
             const toReal = btn.dataset.dmTo;
-            const replyToAnon = btn.dataset.dmToAnon === "1";
-            const inp = list.querySelector(`[data-dm-reply-input="${id}"]`);
+            const lockAnon = btn.dataset.dmLockAnon === "1";
+            const inp = list.querySelector(`[data-dm-reply-input="${rootId}"]`);
             const text = inp.value.trim();
             if (!text || !toReal) return;
-            const anon = list.querySelector(`[data-dm-reply-anon="${id}"]`).checked;
+            const anonCheckbox = list.querySelector(`[data-dm-reply-anon="${rootId}"]`);
+            const anon = lockAnon ? true : Boolean(anonCheckbox && anonCheckbox.checked);
             btn.disabled = true;
             try {
-              const payload = JSON.stringify({ from: anon ? "익명" : selectedSelf, fromReal: selectedSelf, anon, replyToAnon, text });
+              const payload = JSON.stringify({ from: anon ? "익명" : selectedSelf, fromReal: selectedSelf, anon, text });
               await sbFetch("swim_awards_board", {
                 method: "POST",
-                body: JSON.stringify({ nickname: `__DM__:${toReal}`, content: payload, likes: 0, parent_id: Number(id) })
+                body: JSON.stringify({ nickname: `__DM__:${toReal}`, content: payload, likes: 0, parent_id: Number(rootId) })
               });
               showToast("답장을 보냈어요!");
               await loadDMs();
@@ -1192,7 +1198,6 @@
         });
         document.getElementById("dmContent").value = "";
         showToast(`${to}님께 ${anon ? "익명으로 " : ""}쪽지를 보냈어요!`);
-        dmTab = "sent";
         await loadDMs();
       } catch (e) {
         showToast("쪽지 전송에 실패했어요.");
