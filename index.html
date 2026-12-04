@@ -48,6 +48,33 @@
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .profile-card-item {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .profile-card-item:active {
+      transform: scale(0.985);
+    }
+    .profile-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, margin-top 0.26s ease;
+      margin-top: 0;
+    }
+    .profile-body > div {
+      overflow: hidden;
+    }
+    .profile-card-item.is-open .profile-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 12px;
+    }
+    .profile-chev {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .profile-card-item.is-open .profile-chev {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col justify-between px-4 py-6 sm:py-8">
@@ -67,14 +94,18 @@
         <span class="w-2 h-2 rounded-full bg-lime-400"></span>
         <span id="loggedInName"></span>
       </div>
-      <button id="logoutBtn" class="text-xs font-bold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10">로그아웃</button>
+      <div class="flex items-center gap-1.5">
+        <button id="menuHomeBtn" class="text-xs font-bold text-cyan-300 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10">메뉴</button>
+        <button id="logoutBtn" class="text-xs font-bold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10">로그아웃</button>
+      </div>
     </div>
 
-    <!-- Top Mode Switcher (Vote / Profile / Board) -->
-    <div id="modeBar" class="hidden flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-2xl mb-4">
-      <button id="navVote" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-zinc-800 text-white shadow">🗳️ 투표</button>
-      <button id="navProfile" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">🪪 프로필</button>
-      <button id="navBoard" class="flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">💬 익게</button>
+    <!-- Top Mode Switcher (Menu / Vote / Profile Browse / Board) -->
+    <div id="modeBar" class="hidden flex gap-1 bg-zinc-950/90 border border-white/10 p-1 rounded-2xl mb-4">
+      <button id="navMenu" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-zinc-400 hover:text-white">🏠 메뉴</button>
+      <button id="navVote" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-zinc-400 hover:text-white">🗳️ 투표</button>
+      <button id="navProfileBrowse" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-zinc-400 hover:text-white">🪪 프로필</button>
+      <button id="navBoard" class="flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition text-zinc-400 hover:text-white">💬 익게</button>
     </div>
 
     <!-- VIEW 1: SEPARATE LOGIN PAGE -->
@@ -110,6 +141,49 @@
       <button id="loginBtn" disabled class="w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed">
         본인 이름을 선택해 주세요
       </button>
+    </section>
+
+    <!-- VIEW 1B: MAIN MENU HUB (AFTER LOGIN) -->
+    <section id="viewMenu" class="hidden glass-card rounded-3xl p-6 sm:p-7 shadow-2xl fade-up">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-300 bg-cyan-400/10 border border-cyan-400/25 px-3 py-1 rounded-full mb-3">
+        🏊 2026 SWIMMING AWARDS
+      </div>
+      <h2 class="text-2xl font-black mb-1 text-white" id="menuGreeting">반가워요!</h2>
+      <p class="text-xs text-zinc-400 mb-5">원하는 메뉴를 선택해 주세요.</p>
+
+      <div class="space-y-2.5">
+        <button id="menuGoVote" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-purple-500/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="text-sm font-extrabold text-white">🗳️ 어워즈 투표하기</div>
+            <div class="text-xs text-zinc-400 mt-0.5" id="menuVoteSub">총 12문항 익명 투표</div>
+          </div>
+          <span class="text-xs font-bold text-purple-300 shrink-0" id="menuVoteBadge">미참여 →</span>
+        </button>
+
+        <button id="menuGoProfileBrowse" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-lime-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="text-sm font-extrabold text-white">🪪 프로필 카드 둘러보기</div>
+            <div class="text-xs text-zinc-400 mt-0.5">모임원들의 MBTI·최애 수영장·2027 목표 구경</div>
+          </div>
+          <span class="text-xs font-bold text-lime-300 shrink-0">구경 →</span>
+        </button>
+
+        <button id="menuGoProfileEdit" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-cyan-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="text-sm font-extrabold text-white">✏️ 내 프로필 카드 작성 / 수정</div>
+            <div class="text-xs text-zinc-400 mt-0.5" id="menuProfileSub">내 취향과 2027 목표 등록</div>
+          </div>
+          <span class="text-xs font-bold text-cyan-300 shrink-0">작성/수정 →</span>
+        </button>
+
+        <button id="menuGoBoard" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-fuchsia-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="text-sm font-extrabold text-white">💬 익명게시판</div>
+            <div class="text-xs text-zinc-400 mt-0.5">자유롭게 글·댓글·대댓글 남기기</div>
+          </div>
+          <span class="text-xs font-bold text-fuchsia-300 shrink-0">입장 →</span>
+        </button>
+      </div>
     </section>
 
     <!-- VIEW 2: QUESTION STAGE -->
@@ -149,19 +223,15 @@
       </div>
     </section>
 
-    <!-- VIEW 3B: PROFILE CARDS -->
-    <section id="viewProfile" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
-      <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-lime-300 bg-lime-400/10 border border-lime-400/25 px-3 py-1 rounded-full mb-3" id="profileCountPill">
-        🪪 MEMBER PROFILE · 0 / 15명 작성
+    <!-- VIEW 3B: PROFILE CARD EDIT (SEPARATE INPUT PAGE) -->
+    <section id="viewProfileEdit" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-300 bg-cyan-400/10 border border-cyan-400/25 px-3 py-1 rounded-full mb-3">
+        ✏️ MY PROFILE CARD
       </div>
-      <h2 class="text-2xl font-black mb-1 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">프로필 카드</h2>
-      <p class="text-xs text-zinc-400 mb-4">내 카드를 등록하고 모임원들의 취향과 2027 목표를 구경해 보세요!</p>
+      <h2 class="text-2xl font-black mb-1 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent" id="myProfileTitle">내 프로필 카드</h2>
+      <p class="text-xs text-zinc-400 mb-4">다른 모임원들과 나눌 내 소개 카드를 작성해 주세요! (실명 공개)</p>
 
-      <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4 mb-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-white" id="myProfileTitle">내 프로필 카드 작성</span>
-          <span class="text-[11px] font-bold text-purple-300">실명 공개</span>
-        </div>
+      <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4 space-y-3">
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[11px] font-bold text-zinc-400 mb-1">MBTI</label>
@@ -180,10 +250,21 @@
           <label class="block text-[11px] font-bold text-zinc-400 mb-1">2027 목표</label>
           <input id="profGoal" type="text" maxlength="60" placeholder="예: 접영 50m 완주, 바디프로필!" class="w-full h-10 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
         </div>
-        <button id="saveProfileBtn" class="w-full h-11 rounded-xl bg-gradient-to-r from-lime-300 to-cyan-300 text-zinc-950 text-xs sm:text-sm font-extrabold hover:opacity-95">프로필 카드 저장하기 ✨</button>
+        <button id="saveProfileBtn" class="w-full h-11 rounded-xl bg-gradient-to-r from-lime-300 to-cyan-300 text-zinc-950 text-xs sm:text-sm font-extrabold hover:opacity-95">저장하고 메뉴로 이동 ✨</button>
       </div>
+    </section>
 
-      <div class="text-xs font-bold text-zinc-300 mb-2.5">모임원 프로필 구경하기</div>
+    <!-- VIEW 3C: PROFILE CARDS BROWSE (NAME ONLY -> CLICK TO EXPAND WITH ANIMATION) -->
+    <section id="viewProfileBrowse" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-lime-300 bg-lime-400/10 border border-lime-400/25 px-3 py-1 rounded-full" id="profileCountPill">
+          🪪 0 / 15명 작성
+        </div>
+        <button id="goEditFromBrowse" class="text-xs font-bold text-cyan-300 hover:underline">✏️ 내 카드 수정</button>
+      </div>
+      <h2 class="text-2xl font-black mb-1 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">모임원 프로필 구경</h2>
+      <p class="text-xs text-zinc-400 mb-4">이름을 터치하면 카드가 스르륵 열려요!</p>
+
       <div id="profileList" class="space-y-2.5"></div>
     </section>
 
@@ -401,11 +482,11 @@
     }
 
     function showView(viewId) {
-      ["viewLogin", "viewStage", "viewDone", "viewProfile", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
+      ["viewLogin", "viewMenu", "viewStage", "viewDone", "viewProfileEdit", "viewProfileBrowse", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
 
-      const showAppBars = isLoggedIn && ["viewStage", "viewDone", "viewProfile", "viewBoard"].includes(viewId);
+      const showAppBars = isLoggedIn && ["viewMenu", "viewStage", "viewDone", "viewProfileEdit", "viewProfileBrowse", "viewBoard"].includes(viewId);
       document.getElementById("userBar").classList.toggle("hidden", !showAppBars);
       document.getElementById("modeBar").classList.toggle("hidden", !showAppBars);
 
@@ -414,25 +495,45 @@
           ? "w-full max-w-2xl mx-auto my-auto transition-all duration-300"
           : "w-full max-w-md mx-auto my-auto transition-all duration-300";
 
-      const isVote = ["viewLogin", "viewStage", "viewDone"].includes(viewId);
-      document.getElementById("navVote").className = `flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("navProfile").className = `flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewProfile" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("navBoard").className = `flex-1 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
-      document.getElementById("fHome").classList.toggle("text-zinc-200", isVote || viewId === "viewBoard" || viewId === "viewProfile");
+      const isVote = ["viewStage", "viewDone"].includes(viewId);
+      const isProf = ["viewProfileEdit", "viewProfileBrowse"].includes(viewId);
+      document.getElementById("navMenu").className = `flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition ${viewId === "viewMenu" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navVote").className = `flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navProfileBrowse").className = `flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition ${isProf ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navBoard").className = `flex-1 py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("fHome").classList.toggle("text-zinc-200", showAppBars || viewId === "viewLogin");
       document.getElementById("fAwards").classList.toggle("text-zinc-200", viewId === "viewAwards");
       document.getElementById("fAdmin").classList.toggle("text-zinc-200", viewId === "viewAdmin");
     }
 
+    function openMenu() {
+      document.getElementById("menuGreeting").textContent = `${selectedSelf}님, 반가워요!`;
+      const voted = hasVotedAnswers(draftAnswers);
+      document.getElementById("menuVoteBadge").textContent = voted ? "수정하기 ✓" : "시작하기 →";
+      document.getElementById("menuVoteBadge").className = `text-xs font-bold shrink-0 ${voted ? "text-lime-300" : "text-purple-300"}`;
+      document.getElementById("menuProfileSub").textContent = myProfileData
+        ? `${myProfileData.mbti} · ${myProfileData.favPool}`
+        : "아직 작성 전이에요 · 먼저 작성해 주세요!";
+      showView("viewMenu");
+    }
+
     document.getElementById("fHome").addEventListener("click", () => {
-      if (isLoggedIn) showView("viewStage");
+      if (isLoggedIn) openMenu();
       else showView("viewLogin");
     });
+    document.getElementById("menuHomeBtn").addEventListener("click", openMenu);
+    document.getElementById("navMenu").addEventListener("click", openMenu);
     document.getElementById("navVote").addEventListener("click", () => {
-      if (isLoggedIn) { showView("viewStage"); renderQuestion(); }
+      if (isLoggedIn) { currentQ = 0; showView("viewStage"); renderQuestion(); }
       else showView("viewLogin");
     });
-    document.getElementById("navProfile").addEventListener("click", () => { showView("viewProfile"); loadProfiles(); });
+    document.getElementById("navProfileBrowse").addEventListener("click", () => { showView("viewProfileBrowse"); loadProfilesBrowse(); });
     document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
+    document.getElementById("menuGoVote").addEventListener("click", () => { currentQ = 0; showView("viewStage"); renderQuestion(); });
+    document.getElementById("menuGoProfileBrowse").addEventListener("click", () => { showView("viewProfileBrowse"); loadProfilesBrowse(); });
+    document.getElementById("menuGoProfileEdit").addEventListener("click", openProfileEdit);
+    document.getElementById("goEditFromBrowse").addEventListener("click", openProfileEdit);
+    document.getElementById("menuGoBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
     document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
     document.getElementById("doneEditBtn").addEventListener("click", () => {
       currentQ = 0;
@@ -491,7 +592,7 @@
           const lb = document.getElementById("loginBtn");
           lb.disabled = false;
           lb.className = "w-full h-12 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg hover:opacity-95";
-          lb.textContent = already ? `${name}님 로그인 · 수정하기 →` : `${name}님 로그인 · 투표 시작 →`;
+          lb.textContent = already ? `${name}님 로그인 →` : `${name}님 로그인 · 시작하기 →`;
           renderSelfGrid();
         });
         grid.appendChild(btn);
@@ -535,9 +636,12 @@
         }
         isLoggedIn = true;
         document.getElementById("loggedInName").textContent = `${selectedSelf}님 로그인 중`;
-        currentQ = 0;
-        showView("viewStage");
-        renderQuestion();
+        if (!myProfileData) {
+          showToast("처음 오셨네요! 먼저 프로필 카드를 작성해 주세요 ✨");
+          openProfileEdit();
+        } else {
+          openMenu();
+        }
       } catch (e) {
         showToast("오류가 발생했어요. 다시 시도해 주세요.");
         btn.disabled = false;
@@ -676,46 +780,60 @@
 
     let myProfileData = null;
 
-    async function loadProfiles() {
+    function openProfileEdit() {
       document.getElementById("myProfileTitle").textContent = `${selectedSelf}님의 프로필 카드`;
+      if (myProfileData) {
+        document.getElementById("profMbti").value = myProfileData.mbti || "";
+        document.getElementById("profPool").value = myProfileData.favPool || "";
+        document.getElementById("profHobby").value = myProfileData.hobby || "";
+        document.getElementById("profGoal").value = myProfileData.goal2027 || "";
+      } else {
+        document.getElementById("profMbti").value = "";
+        document.getElementById("profPool").value = "";
+        document.getElementById("profHobby").value = "";
+        document.getElementById("profGoal").value = "";
+      }
+      showView("viewProfileEdit");
+    }
+
+    async function loadProfilesBrowse() {
       try {
         const rows = await sbFetch("swim_awards_responses?select=id,voter_hash,answers&order=created_at.desc") || [];
         const profiles = rows.map(r => r.answers && r.answers._profile).filter(Boolean);
-        document.getElementById("profileCountPill").textContent = `🪪 MEMBER PROFILE · ${profiles.length} / ${MEMBERS.length}명 작성`;
-
-        const mine = profiles.find(p => p.name === selectedSelf);
-        if (mine) {
-          myProfileData = mine;
-          document.getElementById("profMbti").value = mine.mbti || "";
-          document.getElementById("profPool").value = mine.favPool || "";
-          document.getElementById("profHobby").value = mine.hobby || "";
-          document.getElementById("profGoal").value = mine.goal2027 || "";
-        } else {
-          myProfileData = null;
-          document.getElementById("profMbti").value = "";
-          document.getElementById("profPool").value = "";
-          document.getElementById("profHobby").value = "";
-          document.getElementById("profGoal").value = "";
-        }
+        document.getElementById("profileCountPill").textContent = `🪪 ${profiles.length} / ${MEMBERS.length}명 작성`;
 
         const list = document.getElementById("profileList");
         if (!profiles.length) {
           list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">아직 작성된 프로필 카드가 없어요. 첫 번째로 등록해 보세요! 🪪</div>`;
           return;
         }
-        list.innerHTML = profiles.map(p => `
-          <div class="bg-zinc-950/85 border ${p.name === selectedSelf ? "border-lime-400/40" : "border-white/10"} rounded-2xl p-4">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <span class="text-sm font-black text-white">${esc(p.name)}</span>
-              <span class="text-[11px] font-extrabold text-cyan-300 bg-cyan-400/15 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">${esc(p.mbti)}</span>
+        list.innerHTML = "";
+        profiles.forEach(p => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = `profile-card-item w-full text-left bg-zinc-950/85 border ${p.name === selectedSelf ? "border-lime-400/35" : "border-white/10"} hover:border-purple-400/50 rounded-2xl p-4`;
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm sm:text-base font-black text-white">${esc(p.name)}</span>
+              <span class="profile-chev text-xs font-bold text-zinc-400">▾</span>
             </div>
-            <div class="space-y-1.5 text-xs">
-              <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🏊 최애 수영장</span><span class="text-zinc-200 break-words">${esc(p.favPool)}</span></div>
-              <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🔥 꽂혀있는 것</span><span class="text-zinc-200 break-words">${esc(p.hobby)}</span></div>
-              <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🎯 2027 목표</span><span class="text-lime-200 break-words font-semibold">${esc(p.goal2027)}</span></div>
+            <div class="profile-body">
+              <div class="pt-3 border-t border-white/10 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="text-zinc-500 font-bold">✨ MBTI</span>
+                  <span class="text-[11px] font-extrabold text-cyan-300 bg-cyan-400/15 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">${esc(p.mbti)}</span>
+                </div>
+                <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🏊 최애 수영장</span><span class="text-zinc-200 break-words">${esc(p.favPool)}</span></div>
+                <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🔥 꽂혀있는 것</span><span class="text-zinc-200 break-words">${esc(p.hobby)}</span></div>
+                <div class="flex gap-2"><span class="text-zinc-500 shrink-0 font-bold">🎯 2027 목표</span><span class="text-lime-200 break-words font-semibold">${esc(p.goal2027)}</span></div>
+              </div>
             </div>
-          </div>
-        `).join("");
+          `;
+          item.addEventListener("click", () => {
+            item.classList.toggle("is-open");
+          });
+          list.appendChild(item);
+        });
       } catch (e) { console.error(e); }
     }
 
@@ -750,13 +868,14 @@
           });
           if (ins && ins[0]) editingRowId = ins[0].id;
         }
+        myProfileData = profileObj;
         showToast("프로필 카드가 저장됐어요!");
-        await loadProfiles();
+        openMenu();
       } catch (e) {
         showToast("저장에 실패했어요. 다시 시도해 주세요.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "프로필 카드 저장하기 ✨";
+        btn.textContent = "저장하고 메뉴로 이동 ✨";
       }
     });
 
