@@ -4,640 +4,219 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>2026 SWIMMING AWARDS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <style>
-    :root {
-      --bg: #09090b;
-      --card: #121216;
-      --surface: #18181d;
-      --surface-hover: #222229;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --purple: #8b5cf6;
-      --purple-soft: rgba(139, 92, 246, 0.16);
-      --lime: #bef264;
-      --cyan: #67e8f9;
-      --gold: #fbbf24;
-      --coral: #fb7185;
-      --radius: 24px;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    body::before {
-      content: "";
+    .bg-blob {
       position: fixed;
-      inset: 0;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.22;
       z-index: -1;
-      background:
-        radial-gradient(560px 420px at 8% 8%, rgba(139, 92, 246, 0.16), transparent 65%),
-        radial-gradient(500px 380px at 92% 85%, rgba(190, 242, 100, 0.11), transparent 65%),
-        radial-gradient(480px 360px at 55% 55%, rgba(103, 232, 249, 0.08), transparent 70%);
+      pointer-events: none;
+      animation: floatBlob 14s ease-in-out infinite alternate;
     }
-
-    .shell {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    @keyframes floatBlob {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(35px, -30px) scale(1.12); }
     }
-
-    .main-card {
-      width: 100%;
-      max-width: 470px;
-      background: rgba(18, 18, 22, 0.92);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px 22px 24px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    .glass-card {
+      background: rgba(24, 24, 27, 0.78);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-
-    /* Top mini switcher (Vote / Board) */
-    .mode-pills {
-      display: flex;
-      gap: 6px;
-      background: #0c0c0f;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 20px;
+    .reason-card {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
-
-    .mode-pill {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 10px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .mode-pill.active {
-      background: var(--surface-hover);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    .deadline-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--lime);
-      background: rgba(190, 242, 100, 0.1);
-      border: 1px solid rgba(190, 242, 100, 0.28);
-      padding: 5px 11px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .hero-title {
-      margin: 0 0 8px;
-      font-size: 31px;
-      font-weight: 900;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      background: linear-gradient(100deg, #bef264 0%, #67e8f9 55%, #c4b5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-sub {
-      margin: 0 0 20px;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    .inner-box {
-      background: #0d0d10;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .inner-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .inner-title {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .anon-pill {
-      font-size: 11px;
-      font-weight: 800;
-      color: #c4b5fd;
-      background: var(--purple-soft);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .inner-desc {
-      margin: 0 0 14px;
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    /* Member Grid */
-    .member-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .m-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 11px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .m-btn:hover:not(:disabled) {
-      background: var(--surface-hover);
+    .reason-card:hover {
+      transform: translateY(-2px);
       border-color: rgba(190, 242, 100, 0.45);
     }
-
-    .m-btn.selected {
-      background: rgba(139, 92, 246, 0.22);
-      border-color: var(--purple);
-      color: #e9d5ff;
-      box-shadow: 0 0 0 1px var(--purple) inset;
+    .fade-up {
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    .m-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .m-sub {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    /* Question stage */
-    .q-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .q-award-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, #7c3aed, #6366f1);
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
-    .q-warn {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--coral);
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      padding: 4px 9px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-
-    .q-count {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .prog-track {
-      height: 5px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-
-    .prog-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #8b5cf6, #67e8f9);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .q-title {
-      font-size: 19px;
-      font-weight: 800;
-      line-height: 1.4;
-      margin: 0 0 16px;
-      word-break: keep-all;
-    }
-
-    .field-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 14px 0 8px;
-    }
-
-    .req-tag { color: var(--coral); }
-
-    .input, .textarea {
-      width: 100%;
-      background: #0d0d10;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .input:focus, .textarea:focus {
-      border-color: var(--purple);
-    }
-
-    .textarea {
-      resize: vertical;
-      min-height: 82px;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 9px;
-      margin-top: 16px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 13px 16px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .btn-primary {
-      flex: 1;
-      background: linear-gradient(135deg, #8b5cf6, #6366f1);
-      color: #fff;
-    }
-
-    .btn-lime {
-      flex: 1;
-      background: linear-gradient(135deg, #bef264, #67e8f9);
-      color: #09090b;
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* Board */
-    .post-card {
-      background: #0d0d10;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin-top: 10px;
-    }
-
-    .post-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-    }
-
-    .post-nick {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--cyan);
-    }
-
-    .post-time {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .post-body {
-      font-size: 13.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-bottom: 8px;
-    }
-
-    .like-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .like-btn.liked {
-      border-color: var(--coral);
-      color: var(--coral);
-      background: rgba(251, 113, 133, 0.14);
-    }
-
-    /* Results */
-    .res-row { margin-bottom: 10px; }
-    .res-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .res-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .res-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--purple), var(--cyan));
-    }
-    .res-fill.top {
-      background: linear-gradient(90deg, var(--lime), var(--gold));
-    }
-    .reason-pill {
-      font-size: 12px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.04);
-      border-left: 2.5px solid var(--purple);
-      padding: 6px 10px;
-      border-radius: 0 10px 10px 0;
-      margin-top: 6px;
-    }
-
-    /* Footer */
-    .footer-nav {
-      margin-top: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .footer-btn {
-      border: none;
-      background: none;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .footer-btn:hover, .footer-btn.active { color: var(--text); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      display: grid;
-      place-items: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 340px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px 18px;
-      text-align: center;
-    }
-
-    .hidden { display: none !important; }
-
-    #confetti {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 99;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(24px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      background: #1f1f27;
-      color: #fff;
-      border: 1px solid var(--purple);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      z-index: 100;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body>
-  <canvas id="confetti"></canvas>
-  <div id="toast" class="toast hidden"></div>
+<body class="min-h-[100dvh] flex flex-col justify-between px-4 py-6 sm:py-8">
+  <!-- Ambient Blobs -->
+  <div class="bg-blob w-72 h-72 bg-purple-600 -top-20 -left-20"></div>
+  <div class="bg-blob w-80 h-80 bg-lime-400 -bottom-24 -right-20" style="animation-delay: -5s;"></div>
+  <div class="bg-blob w-64 h-64 bg-cyan-400 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10" style="animation-delay: -9s;"></div>
 
-  <div class="shell">
-    <div class="main-card">
-      <div class="mode-pills">
-        <button class="mode-pill active" id="navVote">🗳️ 어워즈 투표</button>
-        <button class="mode-pill" id="navBoard">💬 익명게시판</button>
-      </div>
+  <canvas id="confetti" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 border border-purple-500/60 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
 
-      <!-- VOTE: INTRO -->
-      <section id="viewIntro">
-        <div class="deadline-pill" id="partPill">✨ 수영모임 송년회 · 0 / 15명 참여</div>
-        <h1 class="hero-title">2026 SWIMMING<br/>AWARDS</h1>
-        <p class="hero-sub">우리 수영모임 연말결산 익명 투표 · 총 12문항</p>
-
-        <div class="inner-box">
-          <div class="inner-head">
-            <span class="inner-title">먼저 본인을 선택해 주세요</span>
-            <span class="anon-pill">100% 익명</span>
-          </div>
-          <p class="inner-desc">
-            본인을 뽑지 못하게 막는 용도로만 쓰이며, 제출 시 본인 이름은 서버에 절대 저장되지 않습니다.
-          </p>
-          <div class="member-grid" id="selfGrid"></div>
-        </div>
-
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn btn-primary" id="startBtn" disabled>본인 이름을 선택해 주세요</button>
-        </div>
-      </section>
-
-      <!-- VOTE: STAGE -->
-      <section id="viewStage" class="hidden">
-        <div class="q-top">
-          <div>
-            <span class="q-award-badge" id="qAwardBadge">Q1.</span>
-            <span class="q-warn hidden" id="qWarn"></span>
-          </div>
-          <span class="q-count" id="qCount">1 / 12</span>
-        </div>
-        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:8%;"></div></div>
-
-        <h2 class="q-title" id="qTitle"></h2>
-        <div id="qBody"></div>
-
-        <div class="btn-row">
-          <button class="btn btn-ghost" id="prevBtn">← 이전</button>
-          <button class="btn btn-primary" id="nextBtn" disabled>다음 질문 →</button>
-        </div>
-      </section>
-
-      <!-- VOTE: DONE -->
-      <section id="viewDone" class="hidden" style="text-align:center; padding: 12px 0;">
-        <div style="font-size:48px; margin-bottom:10px;">🎉</div>
-        <h2 class="hero-title" style="font-size:24px;">투표 완료!</h2>
-        <p class="hero-sub" id="doneSub">
-          소중한 한 표가 익명으로 안전하게 저장됐어요.<br/>송년회 당일 어워즈 발표를 기대해 주세요!
-        </p>
-        <div class="btn-row">
-          <button class="btn btn-lime" id="doneToBoard">💬 익명게시판 구경하기</button>
-        </div>
-      </section>
-
-      <!-- BOARD -->
-      <section id="viewBoard" class="hidden">
-        <div class="deadline-pill">💬 ANONYMOUS LOUNGE</div>
-        <h2 class="hero-title" style="font-size:24px;">익명게시판</h2>
-        <p class="hero-sub" style="margin-bottom:14px;">올 한 해 수고한 모임원들에게 자유롭게 한마디 남겨보세요!</p>
-
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <input class="input" id="boardNick" type="text" maxlength="16" placeholder="익명 닉네임" style="flex:1;" />
-          <button class="btn btn-ghost" id="rerollNickBtn" type="button" style="padding:10px 12px; font-size:12.5px;">🎲</button>
-        </div>
-        <textarea class="textarea" id="boardContent" maxlength="400" placeholder="여기에 익명으로 글을 남겨보세요! (최대 400자)"></textarea>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn btn-primary" id="postBoardBtn">익명으로 등록하기</button>
-        </div>
-        <div id="boardList" style="margin-top:14px;"></div>
-      </section>
-
-      <!-- AWARDS REVEAL / ADMIN -->
-      <section id="viewAwards" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
-          <div>
-            <div style="font-size:16px; font-weight:800;">🏆 2026 어워즈 발표</div>
-            <div style="font-size:12px; color:var(--muted);" id="awardsSummary">총 0 / 15명 참여</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-ghost" id="togglePresentBtn" style="padding:7px 11px; font-size:12px;">📋 전체 보기</button>
-            <button class="btn btn-ghost" id="refreshResBtn" style="padding:7px 11px; font-size:12px;">🔄</button>
-          </div>
-        </div>
-
-        <div id="presentBox" class="inner-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span class="q-award-badge" id="pBadge">Q1 / 12</span>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-ghost" id="pPrev" style="padding:6px 10px; font-size:12px;">◀</button>
-              <button class="btn btn-ghost" id="pNext" style="padding:6px 10px; font-size:12px;">▶</button>
-            </div>
-          </div>
-          <div class="q-title" id="pTitle" style="font-size:17px;"></div>
-          <button class="btn btn-lime" id="pRevealBtn" style="width:100%;">🎉 결과 공개하기!</button>
-          <div id="pResults" class="hidden" style="margin-top:12px;"></div>
-        </div>
-
-        <div id="allResultsBox" class="hidden"></div>
-      </section>
+  <!-- Main Container -->
+  <main id="mainWrap" class="w-full max-w-md mx-auto my-auto transition-all duration-300">
+    <!-- Top Mode Switcher (Vote / Board) -->
+    <div id="modeBar" class="flex gap-1.5 bg-zinc-950/90 border border-white/10 p-1 rounded-2xl mb-4">
+      <button id="navVote" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-zinc-800 text-white shadow">🗳️ 어워즈 투표</button>
+      <button id="navBoard" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">💬 익명게시판</button>
     </div>
 
-    <footer class="footer-nav">
-      <button class="footer-btn active" id="fVote">투표 화면</button>
-      <span>·</span>
-      <button class="footer-btn" id="fAwards">🏆 어워즈 발표</button>
-      <span>·</span>
-      <button class="footer-btn" id="fAdmin">⚙️ 관리자</button>
-    </footer>
-  </div>
+    <!-- VIEW 1: INTRO -->
+    <section id="viewIntro" class="glass-card rounded-3xl p-6 sm:p-7 shadow-2xl fade-up">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-lime-300 bg-lime-400/10 border border-lime-400/25 px-3 py-1 rounded-full mb-3.5" id="partPill">
+        ✨ 수영모임 송년회 · 0 / 15명 참여
+      </div>
+      <h1 class="text-3xl font-black tracking-tight leading-[1.12] mb-2 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">
+        2026 SWIMMING<br/>AWARDS
+      </h1>
+      <p class="text-xs sm:text-sm text-zinc-400 mb-5">우리 수영모임 연말결산 익명 투표 · 총 12문항</p>
+
+      <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-sm font-bold text-white">먼저 본인을 선택해 주세요</span>
+          <span class="text-[11px] font-bold text-purple-300 bg-purple-500/20 border border-purple-500/35 px-2.5 py-0.5 rounded-full">100% 익명</span>
+        </div>
+        <p class="text-xs text-zinc-400 leading-relaxed mb-3.5">
+          본인을 뽑지 못하게 막는 용도로만 쓰이며, 제출 시 본인 이름은 서버에 절대 저장되지 않습니다.
+        </p>
+        <div id="selfGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <button id="startBtn" disabled class="w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed">
+        본인 이름을 선택해 주세요
+      </button>
+    </section>
+
+    <!-- VIEW 2: QUESTION STAGE -->
+    <section id="viewStage" class="hidden glass-card rounded-3xl p-6 sm:p-7 shadow-2xl fade-up">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="qAwardBadge" class="text-xs font-extrabold text-white bg-gradient-to-r from-purple-600 to-indigo-500 px-3 py-1 rounded-full">Q1.</span>
+          <span id="qWarn" class="hidden text-[11px] font-extrabold text-rose-300 bg-rose-500/15 border border-rose-500/35 px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <span id="qCount" class="text-xs font-bold text-zinc-400 shrink-0">1 / 12</span>
+      </div>
+      <div class="h-1.5 bg-white/10 rounded-full overflow-hidden mb-5">
+        <div id="progFill" class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 rounded-full transition-all duration-300" style="width: 8%;"></div>
+      </div>
+
+      <h2 id="qTitle" class="text-lg sm:text-xl font-extrabold leading-snug mb-4 break-keep"></h2>
+      <div id="qBody"></div>
+
+      <div class="flex gap-2.5 mt-5">
+        <button id="prevBtn" class="h-12 px-4 rounded-2xl bg-zinc-900 border border-white/10 text-sm font-bold text-zinc-200 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed">← 이전</button>
+        <button id="nextBtn" disabled class="flex-1 h-12 rounded-2xl text-sm font-extrabold transition bg-zinc-800 text-zinc-500 cursor-not-allowed">다음 질문 →</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DONE -->
+    <section id="viewDone" class="hidden glass-card rounded-3xl p-7 text-center shadow-2xl fade-up">
+      <div class="text-5xl mb-3">🎉</div>
+      <h2 class="text-2xl font-black mb-2 bg-gradient-to-r from-lime-300 to-cyan-300 bg-clip-text text-transparent">투표 완료!</h2>
+      <p class="text-sm text-zinc-400 mb-6 leading-relaxed">
+        소중한 한 표가 익명으로 안전하게 저장됐어요.<br/>송년회 당일 어워즈 발표를 기대해 주세요!
+      </p>
+      <button id="doneToBoard" class="w-full h-12 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-300 to-cyan-300 text-zinc-950 shadow-lg">
+        💬 익명게시판 구경하기
+      </button>
+    </section>
+
+    <!-- VIEW 4: ANONYMOUS BOARD WITH COMMENTS -->
+    <section id="viewBoard" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-300 bg-cyan-400/10 border border-cyan-400/25 px-3 py-1 rounded-full mb-3">
+        💬 ANONYMOUS LOUNGE
+      </div>
+      <h2 class="text-2xl font-black mb-1 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">익명게시판</h2>
+      <p class="text-xs text-zinc-400 mb-4">올 한 해 수고한 모임원들에게 자유롭게 글과 댓글을 남겨보세요!</p>
+
+      <div class="flex gap-2 mb-2">
+        <input id="boardNick" type="text" maxlength="16" placeholder="익명 닉네임" class="flex-1 h-10 bg-zinc-950 border border-white/10 rounded-xl px-3 text-xs font-bold text-white outline-none focus:border-purple-500" />
+        <button id="rerollNickBtn" type="button" class="h-10 px-3 bg-zinc-900 border border-white/10 rounded-xl text-sm hover:bg-zinc-800">🎲</button>
+      </div>
+      <textarea id="boardContent" maxlength="400" placeholder="여기에 익명으로 글을 남겨보세요! (최대 400자)" class="w-full h-20 bg-zinc-950 border border-white/10 rounded-xl p-3 text-xs sm:text-sm text-white outline-none focus:border-purple-500 resize-none"></textarea>
+      <button id="postBoardBtn" class="w-full h-11 mt-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-500 text-white text-sm font-extrabold hover:opacity-95">익명으로 등록하기</button>
+
+      <div id="boardList" class="mt-4 space-y-3"></div>
+    </section>
+
+    <!-- VIEW 5: AWARDS PRESENTATION (EXACT REFERENCE FLOW) -->
+    <section id="viewAwards" class="hidden fade-up">
+      <!-- Top Q1..Q12 Pills + Total -->
+      <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <div id="qPills" class="flex flex-wrap gap-1.5"></div>
+        <span id="awardsTotal" class="text-xs font-bold text-zinc-400 ml-auto">총 0명 참여</span>
+      </div>
+
+      <!-- Presentation Card -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="pAwardTag" class="text-xs font-extrabold text-white bg-gradient-to-r from-purple-600 to-indigo-500 px-3.5 py-1 rounded-full">AWARD 1</span>
+          <span id="pVoteCount" class="text-xs font-bold text-zinc-400">유효 투표 0건</span>
+        </div>
+
+        <h2 id="pTitle" class="text-xl sm:text-2xl font-black leading-snug mb-6 break-keep"></h2>
+
+        <!-- Reveal Winner Button / Ranking Box -->
+        <div class="flex justify-center mb-6">
+          <button id="pRevealBtn" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-[0_0_28px_rgba(168,85,247,0.45)] hover:scale-[1.02] active:scale-[0.98] transition">
+            🏆 순위 및 1위 공개하기!
+          </button>
+        </div>
+        <div id="pRankBox" class="hidden mb-6 space-y-2.5 bg-zinc-950/70 border border-white/10 rounded-2xl p-4"></div>
+
+        <!-- Anonymous Reason Flip Cards -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold text-zinc-300">💬 익명 이유 카드 (클릭해서 하나씩 공개)</span>
+          <button id="pOpenAllReasons" class="text-xs font-bold text-cyan-400 hover:underline">전체 카드 한 번에 열기</button>
+        </div>
+        <div id="pReasonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Bottom Prev / Refresh / Next -->
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <button id="pPrev" class="h-10 px-4 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold text-zinc-300 hover:bg-zinc-800 disabled:opacity-35">← 이전 질문</button>
+        <button id="pRefresh" class="h-10 px-3.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white">🔄 최신 투표 새로고침</button>
+        <button id="pNext" class="h-10 px-4 rounded-xl bg-white text-zinc-950 text-xs font-extrabold hover:bg-zinc-200">다음 질문 →</button>
+      </div>
+    </section>
+
+    <!-- VIEW 6: ADMIN ALL RESULTS -->
+    <section id="viewAdmin" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-black">⚙️ 전체 집계 (관리자)</h2>
+          <p id="adminSummary" class="text-xs text-zinc-400">총 0 / 15명 참여</p>
+        </div>
+        <button id="adminRefreshBtn" class="h-9 px-3 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold">🔄 새로고침</button>
+      </div>
+      <div id="adminList" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-6 flex items-center justify-center gap-3 text-xs text-zinc-500">
+    <button id="fVote" class="hover:text-white transition font-semibold text-zinc-300">투표 화면</button>
+    <span>·</span>
+    <button id="fAwards" class="hover:text-white transition font-semibold">🏆 어워즈 발표</button>
+    <span>·</span>
+    <button id="fAdmin" class="hover:text-white transition font-semibold">⚙️ 관리자</button>
+  </footer>
 
   <!-- PIN MODAL -->
-  <div class="modal-backdrop hidden" id="pinModal">
-    <div class="modal-card">
-      <h3 style="margin:0 0 6px; font-size:17px; font-weight:800;">진행자 전용 공간</h3>
-      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">송년회 당일 공개용 비밀번호를 입력해 주세요.</p>
-      <input class="input" id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호 입력" style="text-align:center;" />
-      <div class="btn-row" style="margin-top:12px;">
-        <button class="btn btn-ghost" id="pinCancel" style="flex:1;">취소</button>
-        <button class="btn btn-primary" id="pinEnter" style="flex:1;">입장</button>
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs glass-card rounded-3xl p-6 text-center shadow-2xl">
+      <h3 class="text-base font-extrabold mb-1">진행자 전용 공간</h3>
+      <p class="text-xs text-zinc-400 mb-4">비밀번호를 입력해 주세요.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호 입력" class="w-full h-11 bg-zinc-950 border border-white/15 rounded-xl text-center text-sm font-bold text-white outline-none focus:border-purple-500 mb-3" />
+      <div class="flex gap-2">
+        <button id="pinCancel" class="flex-1 h-10 rounded-xl bg-zinc-900 border border-white/10 text-xs font-bold text-zinc-300">취소</button>
+        <button id="pinEnter" class="flex-1 h-10 rounded-xl bg-purple-600 text-xs font-extrabold text-white">입장</button>
       </div>
     </div>
   </div>
@@ -680,7 +259,7 @@
     let cachedResponses = [];
     let presentIdx = 0;
     let unlocked = false;
-    let adminMode = "present";
+    let pendingTarget = "viewAwards";
 
     async function sbFetch(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -713,23 +292,29 @@
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function showSection(which) {
-      ["viewIntro", "viewStage", "viewDone", "viewBoard", "viewAwards"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== which);
+    function showView(viewId) {
+      ["viewIntro", "viewStage", "viewDone", "viewBoard", "viewAwards", "viewAdmin"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
-      document.getElementById("navVote").classList.toggle("active", ["viewIntro", "viewStage", "viewDone"].includes(which));
-      document.getElementById("navBoard").classList.toggle("active", which === "viewBoard");
-      document.getElementById("fVote").classList.toggle("active", ["viewIntro", "viewStage", "viewDone"].includes(which));
-      document.getElementById("fAwards").classList.toggle("active", which === "viewAwards" && adminMode === "present");
-      document.getElementById("fAdmin").classList.toggle("active", which === "viewAwards" && adminMode === "all");
+      const isVoteOrBoard = ["viewIntro", "viewStage", "viewDone", "viewBoard"].includes(viewId);
+      document.getElementById("modeBar").classList.toggle("hidden", !isVoteOrBoard);
+      document.getElementById("mainWrap").className =
+        (viewId === "viewAwards" || viewId === "viewAdmin")
+          ? "w-full max-w-2xl mx-auto my-auto transition-all duration-300"
+          : "w-full max-w-md mx-auto my-auto transition-all duration-300";
+
+      const isVote = ["viewIntro", "viewStage", "viewDone"].includes(viewId);
+      document.getElementById("navVote").className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${isVote ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("navBoard").className = `flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${viewId === "viewBoard" ? "bg-zinc-800 text-white shadow" : "text-zinc-400 hover:text-white"}`;
+      document.getElementById("fVote").classList.toggle("text-zinc-200", isVote);
+      document.getElementById("fAwards").classList.toggle("text-zinc-200", viewId === "viewAwards");
+      document.getElementById("fAdmin").classList.toggle("text-zinc-200", viewId === "viewAdmin");
     }
 
-    document.getElementById("navVote").addEventListener("click", () => {
-      showSection(selectedSelf && currentQ >= 0 && !document.getElementById("viewStage").classList.contains("hidden") ? "viewStage" : "viewIntro");
-    });
-    document.getElementById("fVote").addEventListener("click", () => showSection("viewIntro"));
-    document.getElementById("navBoard").addEventListener("click", () => { showSection("viewBoard"); loadBoard(); });
-    document.getElementById("doneToBoard").addEventListener("click", () => { showSection("viewBoard"); loadBoard(); });
+    document.getElementById("navVote").addEventListener("click", () => showView("viewIntro"));
+    document.getElementById("fVote").addEventListener("click", () => showView("viewIntro"));
+    document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
+    document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
 
     async function loadParticipation() {
       try {
@@ -746,14 +331,20 @@
       for (const name of MEMBERS) {
         const h = await sha256(name);
         const done = submittedHashes.has(h);
+        const isSel = selectedSelf === name;
         const btn = document.createElement("button");
-        btn.className = "m-btn" + (selectedSelf === name ? " selected" : "");
         btn.disabled = done;
-        btn.innerHTML = `<span>${esc(name)}</span>${done ? `<span class="m-sub">✓ 완료</span>` : ""}`;
+        btn.className = `h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap transition ${
+          done ? "bg-zinc-900/50 border-white/5 text-zinc-600 cursor-not-allowed"
+          : isSel ? "bg-purple-600/25 border-purple-500 text-purple-200 ring-1 ring-purple-500"
+          : "bg-zinc-900 border-white/10 text-zinc-200 hover:border-lime-400/40 hover:bg-zinc-800"
+        }`;
+        btn.innerHTML = `<span>${esc(name)}</span>${done ? `<span class="text-[10px] text-lime-400">✓</span>` : ""}`;
         btn.addEventListener("click", () => {
           selectedSelf = name;
           const sb = document.getElementById("startBtn");
           sb.disabled = false;
+          sb.className = "w-full h-12 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg hover:opacity-95";
           sb.textContent = `${name}님, 투표 시작하기 →`;
           renderSelfGrid();
         });
@@ -764,7 +355,7 @@
     document.getElementById("startBtn").addEventListener("click", () => {
       if (!selectedSelf) return;
       currentQ = 0;
-      showSection("viewStage");
+      showView("viewStage");
       renderQuestion();
     });
 
@@ -772,15 +363,17 @@
       const q = QUESTIONS[currentQ];
       const ans = draftAnswers[q.id] || {};
       const nextBtn = document.getElementById("nextBtn");
+      let ok = false;
       if (q.type === "free") {
+        ok = (ans.note || "").trim().length >= 2;
+      } else {
         const note = (ans.note || "").trim();
-        nextBtn.disabled = note.length < 2;
-        return;
+        ok = Boolean(ans.pick) && note.length >= 2 && !(q.type === "match" && note.includes("핑클"));
       }
-      const hasPick = Boolean(ans.pick);
-      const note = (ans.note || "").trim();
-      const validNote = note.length >= 2 && !(q.type === "match" && note.includes("핑클"));
-      nextBtn.disabled = !(hasPick && validNote);
+      nextBtn.disabled = !ok;
+      nextBtn.className = ok
+        ? "flex-1 h-12 rounded-2xl text-sm font-extrabold transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg"
+        : "flex-1 h-12 rounded-2xl text-sm font-extrabold transition bg-zinc-800 text-zinc-500 cursor-not-allowed";
     }
 
     function renderQuestion() {
@@ -798,33 +391,32 @@
       body.innerHTML = "";
 
       if (q.type === "free") {
-        const lbl = document.createElement("div");
-        lbl.className = "field-label";
-        lbl.innerHTML = `<span>한 마디를 적어주세요 <span class="req-tag">*필수</span></span><span>최소 2글자 이상</span>`;
-        body.appendChild(lbl);
+        body.innerHTML = `<div class="flex justify-between text-xs font-bold text-zinc-400 mb-2"><span>한 마디를 적어주세요 <span class="text-rose-400">*필수</span></span><span>최소 2글자 이상</span></div>`;
         const ta = document.createElement("textarea");
-        ta.className = "textarea";
+        ta.className = "w-full h-28 bg-zinc-950 border border-white/10 rounded-2xl p-3.5 text-sm text-white outline-none focus:border-purple-500 resize-none";
         ta.placeholder = "송년회 당일에 익명으로 공개돼요! 센스 있게 적어보세요";
         ta.value = ans.note || "";
-        ta.addEventListener("input", () => {
-          draftAnswers[q.id] = { pick: "", note: ta.value };
-          validateCurrent();
-        });
+        ta.addEventListener("input", () => { draftAnswers[q.id] = { pick: "", note: ta.value }; validateCurrent(); });
         body.appendChild(ta);
       } else {
         const l1 = document.createElement("div");
-        l1.className = "field-label";
-        l1.innerHTML = `<span>누구를 뽑을까요? (1명 선택)</span>`;
+        l1.className = "text-xs font-bold text-zinc-400 mb-2";
+        l1.textContent = "누구를 뽑을까요? (1명 선택)";
         body.appendChild(l1);
 
         const grid = document.createElement("div");
-        grid.className = "member-grid";
+        grid.className = "grid grid-cols-3 gap-2 mb-4";
         MEMBERS.forEach(name => {
           const isSelf = name === selectedSelf;
+          const isSel = ans.pick === name;
           const b = document.createElement("button");
-          b.className = "m-btn" + (ans.pick === name ? " selected" : "");
           b.disabled = isSelf;
-          b.innerHTML = `<span>${esc(name)}${isSelf ? " (본인)" : ""}</span>`;
+          b.className = `h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center whitespace-nowrap transition ${
+            isSelf ? "bg-zinc-900/40 border-white/5 text-zinc-600 cursor-not-allowed"
+            : isSel ? "bg-purple-600/25 border-purple-500 text-purple-200 ring-1 ring-purple-500"
+            : "bg-zinc-900 border-white/10 text-zinc-200 hover:border-lime-400/40"
+          }`;
+          b.innerHTML = isSelf ? `<span>${esc(name)}</span><span class="text-[10px] ml-1 text-zinc-600">본인</span>` : `<span>${esc(name)}</span>`;
           b.addEventListener("click", () => {
             draftAnswers[q.id] = { ...(draftAnswers[q.id] || {}), pick: name };
             renderQuestion();
@@ -834,17 +426,15 @@
         body.appendChild(grid);
 
         const l2 = document.createElement("div");
-        l2.className = "field-label";
+        l2.className = "flex justify-between text-xs font-bold text-zinc-400 mb-2";
         l2.innerHTML = q.type === "match"
-          ? `<span>닮은 연예인/캐릭터를 적어주세요 <span class="req-tag">*필수</span></span><span>핑클 금지 · 2글자 이상</span>`
-          : `<span>이유를 한 줄 이상 적어주세요 <span class="req-tag">*필수</span></span><span>최소 2글자 이상</span>`;
+          ? `<span>닮은 연예인/캐릭터 <span class="text-rose-400">*필수</span></span><span>핑클 금지 · 2글자 이상</span>`
+          : `<span>이유를 한 줄 이상 적어주세요 <span class="text-rose-400">*필수</span></span><span>최소 2글자 이상</span>`;
         body.appendChild(l2);
 
         const ta = document.createElement("textarea");
-        ta.className = "textarea";
-        ta.placeholder = q.type === "match"
-          ? "예) 배우 ○○○ / 영화 캐릭터 ○○ (🚫 핑클 금지)"
-          : "송년회 당일에 익명으로 공개돼요! 센스 있게 적어보세요";
+        ta.className = "w-full h-22 bg-zinc-950 border border-white/10 rounded-2xl p-3 text-sm text-white outline-none focus:border-purple-500 resize-none";
+        ta.placeholder = q.type === "match" ? "예) 배우 ○○○ / 영화 캐릭터 ○○ (🚫 핑클 금지)" : "송년회 당일에 익명으로 공개돼요! 센스 있게 적어보세요";
         ta.value = ans.note || "";
         ta.addEventListener("input", () => {
           draftAnswers[q.id] = { ...(draftAnswers[q.id] || {}), note: ta.value };
@@ -859,83 +449,104 @@
       validateCurrent();
     }
 
-    document.getElementById("prevBtn").addEventListener("click", () => {
-      if (currentQ > 0) { currentQ--; renderQuestion(); }
-    });
-
+    document.getElementById("prevBtn").addEventListener("click", () => { if (currentQ > 0) { currentQ--; renderQuestion(); } });
     document.getElementById("nextBtn").addEventListener("click", async () => {
-      if (currentQ < QUESTIONS.length - 1) {
-        currentQ++;
-        renderQuestion();
-        return;
-      }
+      if (currentQ < QUESTIONS.length - 1) { currentQ++; renderQuestion(); return; }
       const btn = document.getElementById("nextBtn");
-      btn.disabled = true;
-      btn.textContent = "저장 중...";
+      btn.disabled = true; btn.textContent = "저장 중...";
       try {
         const vHash = await sha256(selectedSelf);
-        const existing = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id`);
-        if (existing && existing.length > 0) {
-          showToast("이미 투표를 완료하셨어요!");
-          return;
-        }
-        await sbFetch("swim_awards_responses", {
-          method: "POST",
-          body: JSON.stringify({ voter_hash: vHash, answers: draftAnswers })
-        });
+        const ex = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id`);
+        if (ex && ex.length > 0) { showToast("이미 투표를 완료하셨어요!"); return; }
+        await sbFetch("swim_awards_responses", { method: "POST", body: JSON.stringify({ voter_hash: vHash, answers: draftAnswers }) });
         launchConfetti();
-        showSection("viewDone");
+        showView("viewDone");
         await loadParticipation();
       } catch (e) {
-        console.error(e);
         showToast("저장에 실패했어요. 다시 시도해 주세요.");
-        btn.disabled = false;
-        btn.textContent = "투표 제출하기 🏆";
+        validateCurrent();
       }
     });
 
-    // Board
+    // Board + Comments (parent_id)
     function pickNick() { return RANDOM_NICKS[Math.floor(Math.random() * RANDOM_NICKS.length)]; }
     document.getElementById("boardNick").value = pickNick();
-    document.getElementById("rerollNickBtn").addEventListener("click", () => {
-      document.getElementById("boardNick").value = pickNick();
-    });
+    document.getElementById("rerollNickBtn").addEventListener("click", () => { document.getElementById("boardNick").value = pickNick(); });
 
     async function loadBoard() {
       try {
-        const posts = await sbFetch("swim_awards_board?select=*&order=created_at.desc") || [];
+        const all = await sbFetch("swim_awards_board?select=*&order=created_at.desc") || [];
+        const posts = all.filter(r => !r.parent_id);
+        const commentsByPost = {};
+        all.filter(r => r.parent_id).reverse().forEach(c => {
+          (commentsByPost[c.parent_id] ||= []).push(c);
+        });
+
         const list = document.getElementById("boardList");
         list.innerHTML = "";
-        if (posts.length === 0) {
-          list.innerHTML = `<div class="post-card" style="text-align:center; color:var(--muted);">아직 글이 없어요. 첫 번째 글을 남겨보세요! 🏊</div>`;
+        if (!posts.length) {
+          list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">아직 글이 없어요. 첫 번째 글을 남겨보세요! 🏊</div>`;
           return;
         }
         const likedIds = JSON.parse(localStorage.getItem("swim_board_liked") || "[]");
+
         posts.forEach(p => {
           const isLiked = likedIds.includes(p.id);
+          const cmts = commentsByPost[p.id] || [];
           const dt = new Date(p.created_at);
           const tStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-          const el = document.createElement("div");
-          el.className = "post-card";
-          el.innerHTML = `
-            <div class="post-head">
-              <span class="post-nick">${esc(p.nickname || "익명의 수영인")}</span>
-              <span class="post-time">${tStr}</span>
+
+          const card = document.createElement("div");
+          card.className = "bg-zinc-950/80 border border-white/10 rounded-2xl p-3.5";
+          card.innerHTML = `
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-extrabold text-cyan-300">${esc(p.nickname || "익명의 수영인")}</span>
+              <span class="text-[11px] text-zinc-500">${tStr}</span>
             </div>
-            <div class="post-body">${esc(p.content)}</div>
-            <button class="like-btn ${isLiked ? "liked" : ""}">❤️ ${p.likes || 0}</button>
+            <div class="text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap break-words mb-2.5">${esc(p.content)}</div>
+            <div class="flex items-center gap-2">
+              <button class="like-btn px-2.5 py-1 rounded-full border text-xs font-bold ${isLiked ? "border-rose-400/50 text-rose-300 bg-rose-500/15" : "border-white/10 text-zinc-300 bg-zinc-900"}">❤️ ${p.likes || 0}</button>
+              <button class="cmt-toggle px-2.5 py-1 rounded-full border border-white/10 bg-zinc-900 text-xs font-bold text-zinc-300">💬 댓글 ${cmts.length}</button>
+            </div>
+            <div class="cmt-box mt-3 pt-3 border-t border-white/10 space-y-2 ${cmts.length ? "" : "hidden"}">
+              <div class="space-y-1.5">${cmts.map(c => `
+                <div class="bg-zinc-900/80 rounded-xl px-3 py-2">
+                  <span class="text-[11px] font-bold text-purple-300 mr-1.5">${esc(c.nickname || "익명")}</span>
+                  <span class="text-xs text-zinc-200">${esc(c.content)}</span>
+                </div>`).join("")}
+              </div>
+              <div class="flex gap-1.5 pt-1">
+                <input type="text" maxlength="150" placeholder="익명 댓글 남기기..." class="cmt-input flex-1 h-9 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs text-white outline-none focus:border-purple-500" />
+                <button class="cmt-send h-9 px-3 rounded-xl bg-purple-600 text-xs font-bold text-white shrink-0">등록</button>
+              </div>
+            </div>
           `;
-          el.querySelector(".like-btn").addEventListener("click", async () => {
+
+          card.querySelector(".like-btn").addEventListener("click", async () => {
             if (isLiked) return;
-            await sbFetch(`swim_awards_board?id=eq.${p.id}`, {
-              method: "PATCH",
-              body: JSON.stringify({ likes: (p.likes || 0) + 1 })
-            });
+            await sbFetch(`swim_awards_board?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ likes: (p.likes || 0) + 1 }) });
             likedIds.push(p.id);
             localStorage.setItem("swim_board_liked", JSON.stringify(likedIds));
             loadBoard();
           });
-          list.appendChild(el);
+
+          card.querySelector(".cmt-toggle").addEventListener("click", () => {
+            card.querySelector(".cmt-box").classList.toggle("hidden");
+          });
+
+          card.querySelector(".cmt-send").addEventListener("click", async () => {
+            const inp = card.querySelector(".cmt-input");
+            const txt = inp.value.trim();
+            if (!txt) return;
+            const nick = document.getElementById("boardNick").value.trim() || pickNick();
+            await sbFetch("swim_awards_board", {
+              method: "POST",
+              body: JSON.stringify({ nickname: nick, content: txt, likes: 0, parent_id: p.id })
+            });
+            loadBoard();
+          });
+
+          list.appendChild(card);
         });
       } catch (e) { console.error(e); }
     }
@@ -947,122 +558,163 @@
       const btn = document.getElementById("postBoardBtn");
       btn.disabled = true;
       try {
-        await sbFetch("swim_awards_board", {
-          method: "POST",
-          body: JSON.stringify({ nickname: nick, content, likes: 0 })
-        });
+        await sbFetch("swim_awards_board", { method: "POST", body: JSON.stringify({ nickname: nick, content, likes: 0 }) });
         document.getElementById("boardContent").value = "";
         showToast("등록됐어요!");
         loadBoard();
-      } catch (e) { showToast("등록 실패"); }
-      finally { btn.disabled = false; }
+      } finally { btn.disabled = false; }
     });
 
-    // Awards / Admin PIN
-    function openAwards(mode) {
-      adminMode = mode;
-      if (unlocked) {
-        showSection("viewAwards");
-        applyAdminMode();
-        loadResults();
-      } else {
+    // Awards & Admin PIN
+    function requestOpen(target) {
+      pendingTarget = target;
+      if (unlocked) { openTarget(); }
+      else {
         document.getElementById("pinInput").value = "";
         document.getElementById("pinModal").classList.remove("hidden");
         document.getElementById("pinInput").focus();
       }
     }
-
-    document.getElementById("fAwards").addEventListener("click", () => openAwards("present"));
-    document.getElementById("fAdmin").addEventListener("click", () => openAwards("all"));
+    document.getElementById("fAwards").addEventListener("click", () => requestOpen("viewAwards"));
+    document.getElementById("fAdmin").addEventListener("click", () => requestOpen("viewAdmin"));
     document.getElementById("pinCancel").addEventListener("click", () => document.getElementById("pinModal").classList.add("hidden"));
     document.getElementById("pinEnter").addEventListener("click", () => {
-      if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) {
-        showToast("비밀번호가 맞지 않아요!");
-        return;
-      }
+      if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) { showToast("비밀번호가 맞지 않아요!"); return; }
       unlocked = true;
       document.getElementById("pinModal").classList.add("hidden");
-      showSection("viewAwards");
-      applyAdminMode();
-      loadResults();
+      openTarget();
     });
 
-    function applyAdminMode() {
-      const isPresent = adminMode === "present";
-      document.getElementById("presentBox").classList.toggle("hidden", !isPresent);
-      document.getElementById("allResultsBox").classList.toggle("hidden", isPresent);
-      document.getElementById("togglePresentBtn").textContent = isPresent ? "📋 전체 보기" : "🎤 발표 모드";
+    async function openTarget() {
+      showView(pendingTarget);
+      await loadResults();
     }
-
-    document.getElementById("togglePresentBtn").addEventListener("click", () => {
-      adminMode = adminMode === "present" ? "all" : "present";
-      applyAdminMode();
-    });
-
-    document.getElementById("refreshResBtn").addEventListener("click", loadResults);
 
     async function loadResults() {
       cachedResponses = await sbFetch("swim_awards_responses?select=answers,created_at&order=created_at.asc") || [];
-      document.getElementById("awardsSummary").textContent = `총 ${cachedResponses.length} / ${MEMBERS.length}명 참여`;
-      renderPresent();
-      renderAllResults();
+      document.getElementById("awardsTotal").textContent = `총 ${cachedResponses.length}명 참여`;
+      document.getElementById("adminSummary").textContent = `총 ${cachedResponses.length} / ${MEMBERS.length}명 참여`;
+      renderPresentation();
+      renderAdminList();
     }
 
-    function renderStatsHtml(q) {
-      const counts = {}, notes = [];
+    document.getElementById("pRefresh").addEventListener("click", loadResults);
+    document.getElementById("adminRefreshBtn").addEventListener("click", loadResults);
+
+    function getStats(q) {
+      const counts = {}, reasons = [];
       cachedResponses.forEach(r => {
         const a = (r.answers || {})[q.id];
         if (!a) return;
         if (q.type === "free") {
-          if (a.note && a.note.trim()) notes.push(a.note.trim());
+          if (a.note && a.note.trim()) reasons.push(a.note.trim());
         } else if (a.pick) {
           counts[a.pick] = (counts[a.pick] || 0) + 1;
-          if (a.note && a.note.trim()) notes.push(`${a.pick}: ${a.note.trim()}`);
+          if (a.note && a.note.trim()) reasons.push(`${a.pick} · ${a.note.trim()}`);
         }
       });
       const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-      if (q.type === "free") {
-        return notes.length ? notes.map(n => `<div class="reason-pill">💌 ${esc(n)}</div>`).join("") : `<div style="color:var(--muted); font-size:12.5px;">아직 메시지가 없어요.</div>`;
-      }
-      if (!ranked.length) return `<div style="color:var(--muted); font-size:12.5px;">아직 투표가 없어요.</div>`;
-      const top = ranked[0][1];
-      let html = ranked.map(([name, cnt], idx) => {
-        const medal = idx === 0 ? "🏆 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : "";
-        return `
-          <div class="res-row">
-            <div class="res-head"><span>${medal}${esc(name)}</span><span style="color:${cnt === top ? "var(--lime)" : "var(--cyan)"}">${cnt}표</span></div>
-            <div class="res-track"><div class="res-fill ${cnt === top ? "top" : ""}" style="width:${Math.round((cnt / top) * 100)}%"></div></div>
-          </div>`;
-      }).join("");
-      if (notes.length) html += notes.map(n => `<div class="reason-pill">💬 ${esc(n)}</div>`).join("");
-      return html;
+      return { ranked, reasons };
     }
 
-    function renderPresent() {
+    function renderPresentation() {
+      const pills = document.getElementById("qPills");
+      pills.innerHTML = QUESTIONS.map((q, i) => `
+        <button data-idx="${i}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+          i === presentIdx ? "bg-purple-600 text-white" : "bg-zinc-900 text-zinc-400 border border-white/10 hover:text-white"
+        }">Q${q.id}</button>
+      `).join("");
+      pills.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        presentIdx = Number(b.dataset.idx);
+        renderPresentation();
+      }));
+
       const q = QUESTIONS[presentIdx];
-      document.getElementById("pBadge").textContent = `Q${q.id}. ${q.award} (${presentIdx + 1}/${QUESTIONS.length})`;
+      const { ranked, reasons } = getStats(q);
+      const totalVotes = ranked.reduce((s, x) => s + x[1], 0) || reasons.length;
+
+      document.getElementById("pAwardTag").textContent = `AWARD ${q.id} · ${q.award}`;
+      document.getElementById("pVoteCount").textContent = `유효 투표 ${totalVotes}건`;
       document.getElementById("pTitle").textContent = q.text;
-      document.getElementById("pRevealBtn").classList.remove("hidden");
-      document.getElementById("pResults").classList.add("hidden");
-      document.getElementById("pResults").innerHTML = renderStatsHtml(q);
+
+      // Reset winner reveal
+      const rb = document.getElementById("pRevealBtn");
+      const rk = document.getElementById("pRankBox");
+      if (q.type === "free") {
+        rb.classList.add("hidden");
+        rk.classList.add("hidden");
+      } else {
+        rb.classList.remove("hidden");
+        rk.classList.add("hidden");
+        const top = ranked[0]?.[1] || 1;
+        rk.innerHTML = ranked.length ? ranked.map(([name, cnt], idx) => `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+              <span>${idx === 0 ? "🏆 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : ""}${esc(name)}</span>
+              <span class="${cnt === top ? "text-lime-300" : "text-cyan-300"}">${cnt}표</span>
+            </div>
+            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${cnt === top ? "bg-gradient-to-r from-lime-300 to-amber-400" : "bg-gradient-to-r from-purple-500 to-cyan-400"}" style="width:${Math.round((cnt / top) * 100)}%"></div>
+            </div>
+          </div>
+        `).join("") : `<div class="text-xs text-zinc-400 text-center">아직 투표가 없어요.</div>`;
+      }
+
+      // Flip cards for reasons
+      const grid = document.getElementById("pReasonsGrid");
+      if (!reasons.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-zinc-500 text-center py-4">아직 등록된 이유 카드가 없어요.</div>`;
+      } else {
+        grid.innerHTML = reasons.map((txt, idx) => `
+          <button class="reason-card text-center bg-zinc-950/90 border border-white/10 rounded-2xl p-4 min-h-[76px] flex flex-col items-center justify-center" data-open="0" data-text="${esc(txt)}">
+            <span class="text-[10px] font-bold text-zinc-500 tracking-wider mb-1">REASON #${idx + 1}</span>
+            <span class="reason-label text-xs font-bold text-lime-300">터치해서 이유 낭독하기 👀</span>
+          </button>
+        `).join("");
+        grid.querySelectorAll(".reason-card").forEach(card => {
+          card.addEventListener("click", () => {
+            if (card.dataset.open === "1") return;
+            card.dataset.open = "1";
+            card.classList.add("border-lime-400/50", "bg-zinc-900");
+            card.querySelector(".reason-label").className = "reason-label text-xs sm:text-sm font-bold text-white break-keep";
+            card.querySelector(".reason-label").textContent = card.dataset.text;
+          });
+        });
+      }
+
+      document.getElementById("pPrev").disabled = presentIdx === 0;
+      document.getElementById("pNext").disabled = presentIdx === QUESTIONS.length - 1;
     }
 
     document.getElementById("pRevealBtn").addEventListener("click", () => {
       document.getElementById("pRevealBtn").classList.add("hidden");
-      document.getElementById("pResults").classList.remove("hidden");
+      document.getElementById("pRankBox").classList.remove("hidden");
       launchConfetti();
     });
-    document.getElementById("pPrev").addEventListener("click", () => { presentIdx = (presentIdx - 1 + QUESTIONS.length) % QUESTIONS.length; renderPresent(); });
-    document.getElementById("pNext").addEventListener("click", () => { presentIdx = (presentIdx + 1) % QUESTIONS.length; renderPresent(); });
+    document.getElementById("pOpenAllReasons").addEventListener("click", () => {
+      document.querySelectorAll("#pReasonsGrid .reason-card").forEach(c => c.click());
+    });
+    document.getElementById("pPrev").addEventListener("click", () => { if (presentIdx > 0) { presentIdx--; renderPresentation(); } });
+    document.getElementById("pNext").addEventListener("click", () => { if (presentIdx < QUESTIONS.length - 1) { presentIdx++; renderPresentation(); } });
 
-    function renderAllResults() {
-      const box = document.getElementById("allResultsBox");
-      box.innerHTML = QUESTIONS.map(q => `
-        <div class="inner-box">
-          <div style="margin-bottom:8px;"><span class="q-award-badge">Q${q.id}. ${q.award}</span></div>
-          <div style="font-size:14.5px; font-weight:800; margin-bottom:10px;">${esc(q.text)}</div>
-          ${renderStatsHtml(q)}
-        </div>`).join("");
+    function renderAdminList() {
+      const box = document.getElementById("adminList");
+      box.innerHTML = QUESTIONS.map(q => {
+        const { ranked, reasons } = getStats(q);
+        const top = ranked[0]?.[1] || 1;
+        return `
+          <div class="bg-zinc-950/80 border border-white/10 rounded-2xl p-4">
+            <span class="inline-block text-[11px] font-extrabold text-purple-300 bg-purple-500/20 px-2.5 py-0.5 rounded-full mb-1.5">Q${q.id}. ${q.award}</span>
+            <div class="text-sm font-bold mb-3">${esc(q.text)}</div>
+            ${ranked.map(([n, c], i) => `
+              <div class="mb-2">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>${i === 0 ? "🏆 " : ""}${esc(n)}</span><span class="text-cyan-300">${c}표</span></div>
+                <div class="h-1.5 bg-white/10 rounded-full"><div class="h-full bg-purple-500 rounded-full" style="width:${Math.round((c / top) * 100)}%"></div></div>
+              </div>
+            `).join("")}
+            ${reasons.map(r => `<div class="text-xs text-zinc-300 bg-zinc-900 rounded-xl px-3 py-2 mt-1.5">💬 ${esc(r)}</div>`).join("")}
+          </div>`;
+      }).join("");
     }
 
     function launchConfetti() {
