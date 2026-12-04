@@ -183,6 +183,14 @@
           </div>
           <span class="text-xs font-bold text-fuchsia-300 shrink-0">입장 →</span>
         </button>
+
+        <button id="menuGoAdmin" class="hidden w-full text-left bg-zinc-950/85 border border-amber-400/25 hover:border-amber-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="text-sm font-extrabold text-amber-300">⚙️ 관리자 페이지</div>
+            <div class="text-xs text-zinc-400 mt-0.5">전체 집계 · 투표/게시판 데이터 관리</div>
+          </div>
+          <span class="text-xs font-bold text-amber-300 shrink-0">열기 →</span>
+        </button>
       </div>
     </section>
 
@@ -378,8 +386,8 @@
     <button id="fHome" class="hover:text-white transition font-semibold text-zinc-300">투표/로그인</button>
     <span>·</span>
     <button id="fAwards" class="hover:text-white transition font-semibold">🏆 어워즈 발표</button>
-    <span>·</span>
-    <button id="fAdmin" class="hover:text-white transition font-semibold">⚙️ 관리자</button>
+    <span id="fAdminSep" class="hidden">·</span>
+    <button id="fAdmin" class="hidden hover:text-white transition font-semibold">⚙️ 관리자</button>
   </footer>
 
   <!-- PIN MODAL -->
@@ -504,6 +512,11 @@
       document.getElementById("fHome").classList.toggle("text-zinc-200", showAppBars || viewId === "viewLogin");
       document.getElementById("fAwards").classList.toggle("text-zinc-200", viewId === "viewAwards");
       document.getElementById("fAdmin").classList.toggle("text-zinc-200", viewId === "viewAdmin");
+
+      const isAdminUser = isLoggedIn && selectedSelf === "김민재";
+      document.getElementById("menuGoAdmin").classList.toggle("hidden", !isAdminUser);
+      document.getElementById("fAdminSep").classList.toggle("hidden", !isAdminUser);
+      document.getElementById("fAdmin").classList.toggle("hidden", !isAdminUser);
     }
 
     function openMenu() {
@@ -1067,6 +1080,7 @@
     }
     document.getElementById("fAwards").addEventListener("click", () => requestOpen("viewAwards"));
     document.getElementById("fAdmin").addEventListener("click", () => requestOpen("viewAdmin"));
+    document.getElementById("menuGoAdmin").addEventListener("click", () => requestOpen("viewAdmin"));
     document.getElementById("pinCancel").addEventListener("click", () => document.getElementById("pinModal").classList.add("hidden"));
     document.getElementById("pinEnter").addEventListener("click", () => {
       if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) { showToast("비밀번호가 맞지 않아요!"); return; }
