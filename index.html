@@ -773,7 +773,8 @@
       const ans = draftAnswers[q.id] || {};
       const nextBtn = document.getElementById("nextBtn");
       if (q.type === "free") {
-        nextBtn.disabled = false;
+        const note = (ans.note || "").trim();
+        nextBtn.disabled = note.length < 2;
         return;
       }
       const hasPick = Boolean(ans.pick);
@@ -799,7 +800,7 @@
       if (q.type === "free") {
         const lbl = document.createElement("div");
         lbl.className = "field-label";
-        lbl.innerHTML = `<span>자유롭게 남겨주세요 (선택)</span>`;
+        lbl.innerHTML = `<span>한 마디를 적어주세요 <span class="req-tag">*필수</span></span><span>최소 2글자 이상</span>`;
         body.appendChild(lbl);
         const ta = document.createElement("textarea");
         ta.className = "textarea";
