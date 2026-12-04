@@ -156,9 +156,10 @@
       <h2 class="text-2xl font-black mb-1 bg-gradient-to-r from-lime-300 via-cyan-300 to-purple-300 bg-clip-text text-transparent">익명게시판</h2>
       <p class="text-xs text-zinc-400 mb-4">올 한 해 수고한 모임원들에게 자유롭게 글과 댓글을 남겨보세요!</p>
 
-      <div class="flex gap-2 mb-2">
-        <input id="boardNick" type="text" maxlength="16" placeholder="익명 닉네임" class="flex-1 h-10 bg-zinc-950 border border-white/10 rounded-xl px-3 text-xs font-bold text-white outline-none focus:border-purple-500" />
+      <div class="flex items-center gap-2 mb-2">
+        <input id="boardNick" type="text" maxlength="16" placeholder="익명 닉네임" class="flex-1 h-10 bg-zinc-950 border border-white/10 rounded-xl px-3 text-xs font-bold text-white outline-none focus:border-purple-500 disabled:opacity-75 disabled:cursor-not-allowed" />
         <button id="rerollNickBtn" type="button" class="h-10 px-3 bg-zinc-900 border border-white/10 rounded-xl text-sm hover:bg-zinc-800">🎲</button>
+        <span id="nickLockedBadge" class="hidden h-10 px-3 inline-flex items-center rounded-xl bg-zinc-900 border border-white/10 text-[11px] font-bold text-lime-300 shrink-0">🔒 고정됨</span>
       </div>
       <textarea id="boardContent" maxlength="400" placeholder="여기에 익명으로 글을 남겨보세요! (최대 400자)" class="w-full h-20 bg-zinc-950 border border-white/10 rounded-xl p-3 text-xs sm:text-sm text-white outline-none focus:border-purple-500 resize-none"></textarea>
       <button id="postBoardBtn" class="w-full h-11 mt-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-500 text-white text-sm font-extrabold hover:opacity-95">익명으로 등록하기</button>
@@ -386,8 +387,8 @@
       if (isLoggedIn) { showView("viewStage"); renderQuestion(); }
       else showView("viewLogin");
     });
-    document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
-    document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
+    document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
+    document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); syncBoardNickUI(); loadBoard(); });
     document.getElementById("doneEditBtn").addEventListener("click", () => {
       currentQ = 0;
       showView("viewStage");
@@ -631,8 +632,40 @@
       const ani = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
       return `${adj} ${ani}`;
     }
-    document.getElementById("boardNick").value = pickNick();
-    document.getElementById("rerollNickBtn").addEventListener("click", () => { document.getElementById("boardNick").value = pickNick(); });
+    function nickStorageKey() {
+      return selectedSelf ? `swim_board_nick_${selectedSelf}` : "swim_board_nick_guest";
+    }
+    function syncBoardNickUI() {
+      const inp = document.getElementById("boardNick");
+      const reroll = document.getElementById("rerollNickBtn");
+      const badge = document.getElementById("nickLockedBadge");
+      const locked = localStorage.getItem(nickStorageKey());
+      if (locked) {
+        inp.value = locked;
+        inp.disabled = true;
+        reroll.classList.add("hidden");
+        badge.classList.remove("hidden");
+      } else {
+        inp.disabled = false;
+        if (!inp.value.trim()) inp.value = pickNick();
+        reroll.classList.remove("hidden");
+        badge.classList.add("hidden");
+      }
+    }
+    function getAndLockBoardNick() {
+      const key = nickStorageKey();
+      let locked = localStorage.getItem(key);
+      if (locked) return locked;
+      const chosen = document.getElementById("boardNick").value.trim() || pickNick();
+      localStorage.setItem(key, chosen);
+      syncBoardNickUI();
+      return chosen;
+    }
+    syncBoardNickUI();
+    document.getElementById("rerollNickBtn").addEventListener("click", () => {
+      if (localStorage.getItem(nickStorageKey())) return;
+      document.getElementById("boardNick").value = pickNick();
+    });
 
     async function loadBoard() {
       try {
@@ -699,7 +732,7 @@
             const inp = card.querySelector(".cmt-input");
             const txt = inp.value.trim();
             if (!txt) return;
-            const nick = document.getElementById("boardNick").value.trim() || pickNick();
+            const nick = getAndLockBoardNick();
             await sbFetch("swim_awards_board", {
               method: "POST",
               body: JSON.stringify({ nickname: nick, content: txt, likes: 0, parent_id: p.id })
@@ -713,9 +746,9 @@
     }
 
     document.getElementById("postBoardBtn").addEventListener("click", async () => {
-      const nick = document.getElementById("boardNick").value.trim() || pickNick();
       const content = document.getElementById("boardContent").value.trim();
       if (!content) { showToast("내용을 입력해 주세요!"); return; }
+      const nick = getAndLockBoardNick();
       const btn = document.getElementById("postBoardBtn");
       btn.disabled = true;
       try {
