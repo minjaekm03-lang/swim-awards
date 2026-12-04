@@ -140,6 +140,7 @@
         </div>
         <p class="text-xs text-zinc-400 mb-3" id="pinStepDesc">나중에 투표를 수정할 때 쓸 숫자 4자리를 정해주세요.</p>
         <input id="voterPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리 (예: 0412)" class="w-full h-11 bg-zinc-900 border border-white/15 rounded-xl text-center text-sm font-extrabold tracking-[0.35em] text-white outline-none focus:border-purple-500" />
+        <input id="voterPinConfirmInput" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 한 번 더 입력" class="hidden w-full h-11 mt-2 bg-zinc-900 border border-white/15 rounded-xl text-center text-sm font-extrabold tracking-[0.35em] text-white outline-none focus:border-purple-500" />
       </div>
 
       <button id="loginBtn" disabled class="w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed">
@@ -567,6 +568,8 @@
       draftAnswers = {};
       document.getElementById("pinStepBox").classList.add("hidden");
       document.getElementById("voterPinInput").value = "";
+      document.getElementById("voterPinConfirmInput").value = "";
+      document.getElementById("voterPinConfirmInput").classList.add("hidden");
       const lb = document.getElementById("loginBtn");
       lb.disabled = true;
       lb.className = "w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed";
@@ -608,6 +611,8 @@
           const already = registeredHashes.has(h2);
           document.getElementById("pinStepBox").classList.remove("hidden");
           document.getElementById("voterPinInput").value = "";
+          document.getElementById("voterPinConfirmInput").value = "";
+          document.getElementById("voterPinConfirmInput").classList.toggle("hidden", already);
           document.getElementById("pinStepMode").textContent = already ? "비밀번호 확인" : "신규 가입";
           document.getElementById("pinStepDesc").textContent = already
             ? "이미 계정이 있어요! 설정한 숫자 4자리를 입력하세요."
@@ -629,11 +634,18 @@
         showToast("숫자 4자리 비밀번호를 입력해 주세요!");
         return;
       }
+      const vHash = await sha256(selectedSelf);
+      if (!registeredHashes.has(vHash)) {
+        const pinConfirm = document.getElementById("voterPinConfirmInput").value.trim();
+        if (pin !== pinConfirm) {
+          showToast("비밀번호가 서로 일치하지 않아요! 다시 확인해 주세요.");
+          return;
+        }
+      }
       const btn = document.getElementById("loginBtn");
       btn.disabled = true;
       btn.textContent = "로그인 확인 중...";
       try {
-        const vHash = await sha256(selectedSelf);
         const pHash = await sha256(selectedSelf + ":pin:" + pin);
         const rows = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id,answers`);
         if (rows && rows.length > 0) {
