@@ -568,6 +568,26 @@
       document.getElementById("fAdmin").classList.toggle("hidden", !isAdminUser);
     }
 
+    async function checkMyDMCount() {
+      if (!selectedSelf) return;
+      try {
+        const rows = await sbFetch(`swim_awards_board?select=id&nickname=eq.__DM__:${encodeURIComponent(selectedSelf)}&order=id.desc`) || [];
+        const cnt = rows.length;
+        const navBtn = document.getElementById("navDM");
+        navBtn.textContent = cnt ? `💌 쪽지(${cnt})` : "💌 쪽지";
+        document.getElementById("menuDMBadge").textContent = cnt ? `받은 쪽지 ${cnt}통 →` : "열기 →";
+        if (cnt > 0) {
+          const latestId = rows[0].id;
+          const seenKey = `swim_dm_seen_id_${selectedSelf}`;
+          const prevSeen = Number(localStorage.getItem(seenKey) || "0");
+          if (latestId > prevSeen) {
+            showToast("💌 새 쪽지가 도착했어요! 쪽지함을 확인해 보세요.");
+            localStorage.setItem(seenKey, String(latestId));
+          }
+        }
+      } catch (e) { console.error(e); }
+    }
+
     function openMenu() {
       document.getElementById("menuGreeting").textContent = `${selectedSelf}님, 반가워요!`;
       const voted = hasVotedAnswers(draftAnswers);
@@ -576,6 +596,7 @@
       document.getElementById("menuProfileSub").textContent = myProfileData
         ? `${myProfileData.mbti} · ${myProfileData.favPool}`
         : "아직 작성 전이에요 · 먼저 작성해 주세요!";
+      checkMyDMCount();
       showView("viewMenu");
     }
 
@@ -730,6 +751,7 @@
         }
         isLoggedIn = true;
         document.getElementById("loggedInName").textContent = `${selectedSelf}님 로그인 중`;
+        checkMyDMCount();
         if (!myProfileData) {
           showToast("처음 오셨네요! 먼저 프로필 카드를 작성해 주세요 ✨");
           openProfileEdit();
