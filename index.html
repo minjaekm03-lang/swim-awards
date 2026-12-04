@@ -88,6 +88,15 @@
         <div id="selfGrid" class="grid grid-cols-3 gap-2"></div>
       </div>
 
+      <div id="pinStepBox" class="hidden bg-zinc-950/80 border border-white/10 rounded-2xl p-4 mb-4">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-sm font-bold text-white" id="pinStepTitle">숫자 4자리 비밀번호</span>
+          <span class="text-[11px] font-bold text-cyan-300" id="pinStepMode">신규 참여</span>
+        </div>
+        <p class="text-xs text-zinc-400 mb-3" id="pinStepDesc">나중에 투표를 수정할 때 쓸 숫자 4자리를 정해주세요.</p>
+        <input id="voterPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리 (예: 0412)" class="w-full h-11 bg-zinc-900 border border-white/15 rounded-xl text-center text-sm font-extrabold tracking-[0.35em] text-white outline-none focus:border-purple-500" />
+      </div>
+
       <button id="startBtn" disabled class="w-full h-12 rounded-2xl font-bold text-sm transition bg-zinc-800 text-zinc-500 cursor-not-allowed">
         본인 이름을 선택해 주세요
       </button>
@@ -122,9 +131,12 @@
       <p class="text-sm text-zinc-400 mb-6 leading-relaxed">
         소중한 한 표가 익명으로 안전하게 저장됐어요.<br/>송년회 당일 어워즈 발표를 기대해 주세요!
       </p>
-      <button id="doneToBoard" class="w-full h-12 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-300 to-cyan-300 text-zinc-950 shadow-lg">
-        💬 익명게시판 구경하기
-      </button>
+      <div class="flex gap-2.5">
+        <button id="doneEditBtn" class="h-12 px-4 rounded-2xl bg-zinc-900 border border-white/10 text-sm font-bold text-zinc-200 hover:bg-zinc-800">내 투표 수정</button>
+        <button id="doneToBoard" class="flex-1 h-12 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-300 to-cyan-300 text-zinc-950 shadow-lg">
+          💬 익명게시판 구경하기
+        </button>
+      </div>
     </section>
 
     <!-- VIEW 4: ANONYMOUS BOARD WITH COMMENTS -->
@@ -247,13 +259,21 @@
       { id: 12, award: "마지막 한마디", type: "free", text: "마지막으로 하고싶은 말 자유롭게!" }
     ];
 
-    const RANDOM_NICKS = [
-      "익명의 물개", "익명의 수경", "익명의 오리발", "익명의 자유형러",
-      "익명의 배영장인", "익명의 50m풀", "익명의 수모", "익명의 잠영왕"
+    const ADJECTIVES = [
+      "졸린", "신난", "배고픈", "느긋한", "용감한",
+      "수줍은", "반짝이는", "엉뚱한", "다정한", "날쌘",
+      "씩씩한", "포근한", "호기심많은", "행복한", "똑똑한"
+    ];
+    const ANIMALS = [
+      "수달", "물개", "펭귄", "돌고래", "바다거북",
+      "해달", "가오리", "범고래", "문어", "해파리",
+      "물범", "흰수염고래", "하프물범", "바다사자", "플라밍고"
     ];
 
     let submittedHashes = new Set();
     let selectedSelf = "";
+    let currentPinHash = "";
+    let editingRowId = null;
     let currentQ = 0;
     let draftAnswers = {};
     let cachedResponses = [];
@@ -315,6 +335,7 @@
     document.getElementById("fVote").addEventListener("click", () => showView("viewIntro"));
     document.getElementById("navBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
     document.getElementById("doneToBoard").addEventListener("click", () => { showView("viewBoard"); loadBoard(); });
+    document.getElementById("doneEditBtn").addEventListener("click", () => { showView("viewIntro"); });
 
     async function loadParticipation() {
       try {
@@ -333,30 +354,72 @@
         const done = submittedHashes.has(h);
         const isSel = selectedSelf === name;
         const btn = document.createElement("button");
-        btn.disabled = done;
         btn.className = `h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap transition ${
-          done ? "bg-zinc-900/50 border-white/5 text-zinc-600 cursor-not-allowed"
-          : isSel ? "bg-purple-600/25 border-purple-500 text-purple-200 ring-1 ring-purple-500"
+          isSel ? "bg-purple-600/25 border-purple-500 text-purple-200 ring-1 ring-purple-500"
+          : done ? "bg-zinc-900/80 border-lime-400/25 text-zinc-200 hover:border-lime-400/60"
           : "bg-zinc-900 border-white/10 text-zinc-200 hover:border-lime-400/40 hover:bg-zinc-800"
         }`;
         btn.innerHTML = `<span>${esc(name)}</span>${done ? `<span class="text-[10px] text-lime-400">✓</span>` : ""}`;
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           selectedSelf = name;
+          const h2 = await sha256(name);
+          const already = submittedHashes.has(h2);
+          document.getElementById("pinStepBox").classList.remove("hidden");
+          document.getElementById("voterPinInput").value = "";
+          document.getElementById("pinStepMode").textContent = already ? "투표 수정" : "신규 참여";
+          document.getElementById("pinStepDesc").textContent = already
+            ? "이미 투표하셨어요! 수정하려면 아까 정한 숫자 4자리를 입력하세요."
+            : "나중에 투표를 수정할 때 쓸 숫자 4자리를 정해주세요.";
           const sb = document.getElementById("startBtn");
           sb.disabled = false;
           sb.className = "w-full h-12 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-lg hover:opacity-95";
-          sb.textContent = `${name}님, 투표 시작하기 →`;
+          sb.textContent = already ? `${name}님, 내 투표 수정하기 →` : `${name}님, 투표 시작하기 →`;
           renderSelfGrid();
         });
         grid.appendChild(btn);
       }
     }
 
-    document.getElementById("startBtn").addEventListener("click", () => {
+    document.getElementById("startBtn").addEventListener("click", async () => {
       if (!selectedSelf) return;
-      currentQ = 0;
-      showView("viewStage");
-      renderQuestion();
+      const pin = document.getElementById("voterPinInput").value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast("숫자 4자리 비밀번호를 입력해 주세요!");
+        return;
+      }
+      const btn = document.getElementById("startBtn");
+      btn.disabled = true;
+      btn.textContent = "확인 중...";
+      try {
+        const vHash = await sha256(selectedSelf);
+        const pHash = await sha256(selectedSelf + ":pin:" + pin);
+        const rows = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id,answers`);
+        if (rows && rows.length > 0) {
+          const row = rows[0];
+          const savedPinHash = row.answers && row.answers._pin_hash;
+          if (savedPinHash && savedPinHash !== pHash) {
+            showToast("비밀번호가 맞지 않아요!");
+            btn.disabled = false;
+            btn.textContent = `${selectedSelf}님, 내 투표 수정하기 →`;
+            return;
+          }
+          editingRowId = row.id;
+          currentPinHash = savedPinHash || pHash;
+          draftAnswers = { ...(row.answers || {}) };
+          delete draftAnswers._pin_hash;
+        } else {
+          editingRowId = null;
+          currentPinHash = pHash;
+          draftAnswers = {};
+        }
+        currentQ = 0;
+        showView("viewStage");
+        renderQuestion();
+      } catch (e) {
+        showToast("오류가 발생했어요. 다시 시도해 주세요.");
+        btn.disabled = false;
+        btn.textContent = `${selectedSelf}님, 투표 시작하기 →`;
+      }
     });
 
     function validateCurrent() {
@@ -456,9 +519,26 @@
       btn.disabled = true; btn.textContent = "저장 중...";
       try {
         const vHash = await sha256(selectedSelf);
-        const ex = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id`);
-        if (ex && ex.length > 0) { showToast("이미 투표를 완료하셨어요!"); return; }
-        await sbFetch("swim_awards_responses", { method: "POST", body: JSON.stringify({ voter_hash: vHash, answers: draftAnswers }) });
+        const payloadAnswers = { ...draftAnswers, _pin_hash: currentPinHash };
+        if (editingRowId) {
+          await sbFetch(`swim_awards_responses?id=eq.${editingRowId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ answers: payloadAnswers })
+          });
+        } else {
+          const ex = await sbFetch(`swim_awards_responses?voter_hash=eq.${vHash}&select=id`);
+          if (ex && ex.length > 0) {
+            await sbFetch(`swim_awards_responses?id=eq.${ex[0].id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ answers: payloadAnswers })
+            });
+          } else {
+            await sbFetch("swim_awards_responses", {
+              method: "POST",
+              body: JSON.stringify({ voter_hash: vHash, answers: payloadAnswers })
+            });
+          }
+        }
         launchConfetti();
         showView("viewDone");
         await loadParticipation();
@@ -469,7 +549,11 @@
     });
 
     // Board + Comments (parent_id)
-    function pickNick() { return RANDOM_NICKS[Math.floor(Math.random() * RANDOM_NICKS.length)]; }
+    function pickNick() {
+      const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
+      const ani = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+      return `${adj} ${ani}`;
+    }
     document.getElementById("boardNick").value = pickNick();
     document.getElementById("rerollNickBtn").addEventListener("click", () => { document.getElementById("boardNick").value = pickNick(); });
 
