@@ -105,7 +105,7 @@
       <button id="navMenu" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">🏠 메뉴</button>
       <button id="navVote" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">🗳️ 투표</button>
       <button id="navProfileBrowse" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">🪪 프로필</button>
-      <button id="navDM" class="relative flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">💌 쪽지<span id="navDMRedDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span></button>
+      <button id="navDM" class="relative flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">💌 익명쪽지<span id="navDMRedDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span></button>
       <button id="navBoard" class="flex-1 py-2 px-1 rounded-xl text-[11px] font-bold transition text-zinc-400 hover:text-white">💬 익게</button>
     </div>
 
@@ -184,8 +184,8 @@
 
         <button id="menuGoDM" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-rose-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
           <div>
-            <div class="text-sm font-extrabold text-white">💌 쪽지 보내기 · 쪽지함</div>
-            <div class="text-xs text-zinc-400 mt-0.5" id="menuDMSub">실명 또는 익명으로 1:1 쪽지 보내기</div>
+            <div class="text-sm font-extrabold text-white">💌 익명쪽지함</div>
+            <div class="text-xs text-zinc-400 mt-0.5" id="menuDMSub">모임원에게 익명으로 1:1 쪽지 보내기</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span id="menuDMRedDot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500"></span>
@@ -293,39 +293,36 @@
       <div id="profileList" class="space-y-2.5"></div>
     </section>
 
-    <!-- VIEW 3D: DIRECT MESSAGES (카톡방 스타일) -->
+    <!-- VIEW 3D: DIRECT MESSAGES (100% 익명쪽지 카톡방 스타일) -->
     <section id="viewDM" class="hidden glass-card rounded-3xl p-5 sm:p-6 shadow-2xl fade-up">
       <!-- DM LIST SCREEN -->
       <div id="dmListScreen">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
             <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-300 bg-rose-400/10 border border-rose-400/25 px-3 py-1 rounded-full mb-2">
-              💌 SECRET TALK
+              🎭 ANONYMOUS DM
             </div>
-            <h2 class="text-2xl font-black bg-gradient-to-r from-rose-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent">쪽지함</h2>
+            <h2 class="text-2xl font-black bg-gradient-to-r from-rose-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent">익명쪽지</h2>
           </div>
-          <button id="dmNewToggle" type="button" class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-white text-xs font-extrabold shrink-0 hover:opacity-95">+ 새 쪽지</button>
+          <button id="dmNewToggle" type="button" class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-white text-xs font-extrabold shrink-0 hover:opacity-95">+ 새 익명쪽지</button>
         </div>
 
         <!-- New DM Compose Box (collapsible) -->
         <div id="dmComposeBox" class="hidden bg-zinc-950/85 border border-white/10 rounded-2xl p-4 mb-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-white">새 대화 시작하기</span>
+            <span class="text-xs font-extrabold text-white">새 익명쪽지 보내기</span>
             <button id="dmComposeClose" type="button" class="text-xs text-zinc-400 hover:text-white">닫기</button>
           </div>
           <select id="dmRecipient" class="w-full h-10 bg-zinc-900 border border-white/10 rounded-xl px-3 text-xs font-bold text-white outline-none focus:border-purple-500"></select>
-          <textarea id="dmContent" maxlength="300" placeholder="보낼 쪽지 내용을 입력하세요! (최대 300자)" class="w-full h-20 bg-zinc-900 border border-white/10 rounded-xl p-3 text-xs sm:text-sm text-white outline-none focus:border-purple-500 resize-none"></textarea>
+          <textarea id="dmContent" maxlength="300" placeholder="익명으로 전하고 싶은 말을 적어보세요! (최대 300자)" class="w-full h-20 bg-zinc-900 border border-white/10 rounded-xl p-3 text-xs sm:text-sm text-white outline-none focus:border-purple-500 resize-none"></textarea>
           <div class="flex items-center justify-between gap-2">
-            <button id="dmAnonToggle" type="button" data-anon="0" class="h-10 px-3 rounded-xl border border-white/10 bg-zinc-900 text-xs font-bold text-zinc-300 flex items-center gap-1.5 transition">
-              <span>🎭</span>
-              <span id="dmAnonLabel">익명: OFF</span>
-            </button>
-            <button id="dmSendBtn" class="flex-1 h-10 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-white text-xs sm:text-sm font-extrabold hover:opacity-95">보내기 💌</button>
+            <span class="text-[11px] font-bold text-purple-300">🔒 보낸 사람 비공개</span>
+            <button id="dmSendBtn" class="h-10 px-5 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-white text-xs sm:text-sm font-extrabold hover:opacity-95">익명 전송 💌</button>
           </div>
         </div>
 
         <div class="flex items-center justify-between gap-2 mb-2.5">
-          <span class="text-xs font-bold text-zinc-400">대화방 (<span id="dmThreadCnt">0</span>)</span>
+          <span class="text-xs font-bold text-zinc-400">익명 대화방 (<span id="dmThreadCnt">0</span>)</span>
           <button id="dmRefreshBtn" type="button" class="text-xs font-bold text-cyan-300 hover:underline">🔄 새로고침</button>
         </div>
         <div id="dmList" class="space-y-2"></div>
@@ -347,9 +344,9 @@
         <div id="dmRoomMessages" class="h-[46dvh] min-h-[260px] max-h-[420px] overflow-y-auto space-y-3 pr-1 mb-3"></div>
 
         <div class="pt-2.5 border-t border-white/10 space-y-2">
-          <div id="dmRoomAnonBar" class="text-[11px]"></div>
+          <div id="dmRoomAnonBar" class="text-[11px] font-bold text-purple-300">🔒 모든 대화는 100% 익명으로 전송돼요</div>
           <div class="flex gap-2">
-            <input id="dmRoomInput" type="text" maxlength="200" placeholder="메시지를 입력하세요..." class="flex-1 h-11 bg-zinc-950 border border-white/15 rounded-xl px-3.5 text-xs sm:text-sm text-white outline-none focus:border-purple-500" />
+            <input id="dmRoomInput" type="text" maxlength="200" placeholder="익명 답장 입력..." class="flex-1 h-11 bg-zinc-950 border border-white/15 rounded-xl px-3.5 text-xs sm:text-sm text-white outline-none focus:border-purple-500" />
             <button id="dmRoomSend" type="button" class="h-11 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-xs sm:text-sm font-extrabold text-white shrink-0 hover:opacity-95">전송</button>
           </div>
         </div>
@@ -1078,20 +1075,6 @@
       loadDMs();
     });
     document.getElementById("dmRoomRefresh").addEventListener("click", loadDMs);
-
-    document.getElementById("dmAnonToggle").addEventListener("click", () => {
-      const btn = document.getElementById("dmAnonToggle");
-      const next = btn.dataset.anon === "1" ? "0" : "1";
-      btn.dataset.anon = next;
-      if (next === "1") {
-        btn.className = "h-10 px-3 rounded-xl border border-purple-500/60 bg-purple-600/25 text-xs font-bold text-purple-200 flex items-center gap-1.5 transition";
-        document.getElementById("dmAnonLabel").textContent = "익명: ON";
-      } else {
-        btn.className = "h-10 px-3 rounded-xl border border-white/10 bg-zinc-900 text-xs font-bold text-zinc-300 flex items-center gap-1.5 transition";
-        document.getElementById("dmAnonLabel").textContent = "익명: OFF";
-      }
-    });
-
     document.getElementById("dmRefreshBtn").addEventListener("click", loadDMs);
 
     function renderDMRoom() {
@@ -1107,14 +1090,13 @@
 
       const { root, msgs } = thread;
       const iAmStarter = root.fromReal === selectedSelf;
-      const keepAnonLocked = iAmStarter && Boolean(root.anon);
 
       if (iAmStarter) {
-        document.getElementById("dmRoomTitle").textContent = `${root.to}님`;
-        document.getElementById("dmRoomSub").textContent = root.anon ? "🎭 익명으로 시작한 대화" : "1:1 대화";
+        document.getElementById("dmRoomTitle").textContent = `${root.to}님과의 익명대화`;
+        document.getElementById("dmRoomSub").textContent = "🎭 상대방에게는 내 이름이 보이지 않아요";
       } else {
-        document.getElementById("dmRoomTitle").textContent = root.anon ? "🎭 익명의 모임원" : `${root.fromReal || root.from}님`;
-        document.getElementById("dmRoomSub").textContent = root.anon ? "보낸 사람 비공개" : "1:1 대화";
+        document.getElementById("dmRoomTitle").textContent = "🎭 익명의 모임원";
+        document.getElementById("dmRoomSub").textContent = "보낸 사람 비공개 · 내 답장도 익명";
       }
 
       const box = document.getElementById("dmRoomMessages");
@@ -1125,21 +1107,17 @@
         if (isMine) {
           return `
             <div class="flex flex-col items-end">
-              ${m.anon ? `<span class="text-[10px] font-bold text-purple-300 mb-0.5 px-1">🎭 익명</span>` : ""}
               <div class="flex items-end gap-1.5 max-w-[85%]">
                 <span class="text-[10px] text-zinc-500 shrink-0 pb-0.5">${tStr}</span>
                 <div class="rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-sm bg-gradient-to-br from-purple-600 to-indigo-600 text-white whitespace-pre-wrap break-words shadow">${esc(m.text)}</div>
               </div>
             </div>`;
         }
-        const label = m.anon ? "🎭 익명" : esc(m.fromReal || m.from);
         return `
           <div class="flex items-start gap-2">
-            <div class="w-8 h-8 rounded-full ${m.anon ? "bg-purple-500/20 border-purple-500/40 text-purple-200" : "bg-cyan-500/20 border-cyan-500/40 text-cyan-200"} border flex items-center justify-center text-xs font-black shrink-0 mt-0.5">
-              ${m.anon ? "🎭" : esc((m.fromReal || m.from || "?")[0])}
-            </div>
+            <div class="w-8 h-8 rounded-full bg-purple-500/20 border-purple-500/40 text-purple-200 border flex items-center justify-center text-xs font-black shrink-0 mt-0.5">🎭</div>
             <div class="flex flex-col items-start max-w-[82%]">
-              <span class="text-[11px] font-bold text-zinc-300 mb-1">${label}</span>
+              <span class="text-[11px] font-bold text-zinc-300 mb-1">🎭 익명</span>
               <div class="flex items-end gap-1.5">
                 <div class="rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-sm bg-zinc-900 border border-white/10 text-zinc-100 whitespace-pre-wrap break-words">${esc(m.text)}</div>
                 <span class="text-[10px] text-zinc-500 shrink-0 pb-0.5">${tStr}</span>
@@ -1148,17 +1126,6 @@
           </div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
-
-      const anonBar = document.getElementById("dmRoomAnonBar");
-      if (keepAnonLocked) {
-        anonBar.innerHTML = `<span class="font-bold text-purple-300">🔒 익명으로 시작한 방이라 답장도 자동으로 익명 전송돼요</span>`;
-      } else {
-        anonBar.innerHTML = `
-          <label class="inline-flex items-center gap-1.5 text-zinc-400 cursor-pointer">
-            <input id="dmRoomAnonCheck" type="checkbox" class="accent-purple-500" />
-            <span>🎭 익명으로 답장하기</span>
-          </label>`;
-      }
     }
 
     async function loadDMs() {
@@ -1203,21 +1170,19 @@
 
         const list = document.getElementById("dmList");
         if (!cachedDMThreads.length) {
-          list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">아직 대화방이 없어요. 오른쪽 위 <strong>+ 새 쪽지</strong>로 시작해 보세요!</div>`;
+          list.innerHTML = `<div class="bg-zinc-950/70 border border-white/10 rounded-2xl p-5 text-center text-xs text-zinc-400">아직 익명 대화방이 없어요. 오른쪽 위 <strong>+ 새 익명쪽지</strong>로 시작해 보세요!</div>`;
         } else {
           list.innerHTML = cachedDMThreads.map(({ root, msgs }) => {
             const last = msgs[msgs.length - 1];
             const iAmStarter = root.fromReal === selectedSelf;
-            const title = iAmStarter
-              ? `${esc(root.to)}님 ${root.anon ? '<span class="text-[10px] text-purple-300 font-bold ml-1">🎭익명발신</span>' : ""}`
-              : (root.anon ? "🎭 익명의 모임원" : `${esc(root.fromReal || root.from)}님`);
-            const avatar = (!iAmStarter && root.anon) ? "🎭" : esc((iAmStarter ? root.to : (root.fromReal || root.from || "?"))[0]);
+            const title = iAmStarter ? `${esc(root.to)}님과의 익명대화` : "🎭 익명의 모임원";
+            const avatar = iAmStarter ? esc((root.to || "?")[0]) : "🎭";
             const dt = new Date(last.created_at);
             const tStr = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
 
             return `
               <button type="button" data-open-room="${root.id}" class="w-full text-left bg-zinc-950/85 border border-white/10 hover:border-purple-500/50 rounded-2xl p-3.5 flex items-center gap-3 transition">
-                <div class="w-11 h-11 rounded-2xl ${(!iAmStarter && root.anon) ? "bg-purple-500/20 border-purple-500/40 text-purple-200" : "bg-cyan-500/20 border-cyan-500/40 text-cyan-200"} border flex items-center justify-center text-sm font-black shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-purple-500/20 border-purple-500/40 text-purple-200 border flex items-center justify-center text-sm font-black shrink-0">
                   ${avatar}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -1248,17 +1213,14 @@
       const { root } = thread;
       const iAmStarter = root.fromReal === selectedSelf;
       const toReal = iAmStarter ? root.to : root.fromReal;
-      const lockAnon = iAmStarter && Boolean(root.anon);
       const inp = document.getElementById("dmRoomInput");
       const text = inp.value.trim();
       if (!text || !toReal) return;
-      const chk = document.getElementById("dmRoomAnonCheck");
-      const anon = lockAnon ? true : Boolean(chk && chk.checked);
 
       const btn = document.getElementById("dmRoomSend");
       btn.disabled = true;
       try {
-        const payload = JSON.stringify({ from: anon ? "익명" : selectedSelf, fromReal: selectedSelf, anon, text });
+        const payload = JSON.stringify({ from: "익명", fromReal: selectedSelf, anon: true, text });
         await sbFetch("swim_awards_board", {
           method: "POST",
           body: JSON.stringify({ nickname: `__DM__:${toReal}`, content: payload, likes: 0, parent_id: root.id })
@@ -1277,11 +1239,10 @@
       const to = document.getElementById("dmRecipient").value;
       const text = document.getElementById("dmContent").value.trim();
       if (!to || !text) { showToast("받는 사람과 쪽지 내용을 입력해 주세요!"); return; }
-      const anon = document.getElementById("dmAnonToggle").dataset.anon === "1";
       const btn = document.getElementById("dmSendBtn");
       btn.disabled = true;
       try {
-        const payload = JSON.stringify({ from: anon ? "익명" : selectedSelf, fromReal: selectedSelf, anon, text });
+        const payload = JSON.stringify({ from: "익명", fromReal: selectedSelf, anon: true, text });
         const ins = await sbFetch("swim_awards_board", {
           method: "POST",
           headers: { "Prefer": "return=representation" },
@@ -1290,7 +1251,7 @@
         document.getElementById("dmContent").value = "";
         document.getElementById("dmComposeBox").classList.add("hidden");
         if (ins && ins[0]) activeDMRootId = ins[0].id;
-        showToast(`${to}님께 ${anon ? "익명으로 " : ""}쪽지를 보냈어요!`);
+        showToast(`${to}님께 익명쪽지를 보냈어요!`);
         await loadDMs();
       } catch (e) {
         showToast("쪽지 전송에 실패했어요.");
